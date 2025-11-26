@@ -1,0 +1,3122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧬 Ultimate Pattern Search Visualizer</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&family=Orbitron:wght@400;700;900&display=swap');
+        
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a2e;
+            --accent-cyan: #00fff5;
+            --accent-magenta: #ff00ff;
+            --accent-yellow: #ffd700;
+            --accent-green: #00ff88;
+            --accent-red: #ff3366;
+            --accent-purple: #9d4edd;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --glow-cyan: 0 0 20px rgba(0, 255, 245, 0.5);
+            --glow-magenta: 0 0 20px rgba(255, 0, 255, 0.5);
+            --glow-green: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(157, 78, 221, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(0, 255, 245, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255, 0, 255, 0.05) 0%, transparent 70%);
+            animation: bgPulse 20s ease-in-out infinite;
+        }
+        
+        @keyframes bgPulse {
+            0%, 100% { transform: translate(-10%, -10%) rotate(0deg); }
+            50% { transform: translate(-15%, -15%) rotate(180deg); }
+        }
+        
+        /* Grid Lines */
+        .grid-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 245, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 245, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: gridMove 30s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+        
+        /* Header */
+        header {
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta), var(--accent-yellow));
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 5s ease infinite;
+            text-shadow: var(--glow-cyan);
+            letter-spacing: 3px;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            font-size: 1rem;
+            letter-spacing: 2px;
+        }
+        
+        /* Main Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        /* Control Panel */
+        .control-panel {
+            background: linear-gradient(145deg, rgba(26, 26, 46, 0.8), rgba(18, 18, 26, 0.9));
+            border: 1px solid rgba(0, 255, 245, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .input-wrapper label {
+            display: block;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+        }
+        
+        .input-wrapper input, .input-wrapper textarea {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 255, 245, 0.3);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .input-wrapper input:focus, .input-wrapper textarea:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow-cyan);
+        }
+        
+        .input-wrapper textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        /* Algorithm Selection */
+        .algorithm-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .algo-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .algo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .algo-card:hover::before {
+            left: 100%;
+        }
+        
+        .algo-card.selected {
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow-cyan);
+        }
+        
+        .algo-card.kmp { --algo-color: var(--accent-cyan); }
+        .algo-card.bm { --algo-color: var(--accent-magenta); }
+        .algo-card.rk { --algo-color: var(--accent-yellow); }
+        .algo-card.z { --algo-color: var(--accent-green); }
+        .algo-card.ac { --algo-color: var(--accent-purple); }
+        .algo-card.sa { --algo-color: var(--accent-red); }
+        
+        .algo-card.selected {
+            border-color: var(--algo-color);
+            box-shadow: 0 0 20px color-mix(in srgb, var(--algo-color) 50%, transparent);
+        }
+        
+        .algo-card h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            color: var(--algo-color);
+            margin-bottom: 0.3rem;
+        }
+        
+        .algo-card p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        .algo-card .complexity {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent-green);
+            margin-top: 0.5rem;
+        }
+        
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+            color: var(--bg-primary);
+            font-weight: 700;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 255, 245, 0.4);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(0, 255, 245, 0.1);
+            box-shadow: var(--glow-cyan);
+        }
+        
+        /* Speed Control */
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            margin-left: auto;
+        }
+        
+        .speed-control label {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-yellow);
+            font-size: 0.85rem;
+        }
+        
+        .speed-slider {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 150px;
+            height: 8px;
+            background: rgba(255, 215, 0, 0.2);
+            border-radius: 4px;
+            outline: none;
+        }
+        
+        .speed-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-yellow);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        /* Visualization Area */
+        .viz-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+        }
+        
+        .main-viz {
+            background: linear-gradient(145deg, rgba(26, 26, 46, 0.8), rgba(18, 18, 26, 0.9));
+            border: 1px solid rgba(0, 255, 245, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .viz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .viz-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            color: var(--accent-cyan);
+        }
+        
+        .step-counter {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-yellow);
+            background: rgba(255, 215, 0, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+        
+        /* String Display */
+        .string-display {
+            margin-bottom: 2rem;
+        }
+        
+        .string-label {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .string-label .icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+        
+        .string-label.text .icon { background: var(--accent-purple); }
+        .string-label.pattern .icon { background: var(--accent-green); }
+        
+        .char-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            min-height: 60px;
+        }
+        
+        .char-box {
+            width: 36px;
+            height: 44px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .char-box .index {
+            position: absolute;
+            top: -18px;
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+        }
+        
+        .char-box.current {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 255, 245, 0.2);
+            box-shadow: var(--glow-cyan);
+            transform: scale(1.1);
+        }
+        
+        .char-box.match {
+            border-color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.3);
+            box-shadow: var(--glow-green);
+            animation: matchPulse 0.5s ease;
+        }
+        
+        .char-box.mismatch {
+            border-color: var(--accent-red);
+            background: rgba(255, 51, 102, 0.3);
+            animation: shake 0.3s ease;
+        }
+        
+        .char-box.found {
+            border-color: var(--accent-yellow);
+            background: rgba(255, 215, 0, 0.4);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+        
+        .char-box.comparing {
+            border-color: var(--accent-magenta);
+            background: rgba(255, 0, 255, 0.2);
+        }
+        
+        @keyframes matchPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        
+        /* LPS / Preprocessing Display */
+        .preprocessing-display {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .preprocessing-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            color: var(--accent-magenta);
+            margin-bottom: 1rem;
+        }
+        
+        .lps-container {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        
+        .lps-box {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(157, 78, 221, 0.2);
+            border: 2px solid rgba(157, 78, 221, 0.4);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent-purple);
+        }
+        
+        .lps-box.highlight {
+            background: rgba(157, 78, 221, 0.4);
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 15px rgba(157, 78, 221, 0.5);
+        }
+        
+        /* Side Panel */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .info-card {
+            background: linear-gradient(145deg, rgba(26, 26, 46, 0.8), rgba(18, 18, 26, 0.9));
+            border: 1px solid rgba(0, 255, 245, 0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .info-card h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* Statistics */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .stat-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+        }
+        
+        /* Explanation Box */
+        .explanation-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .explanation-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .explanation-box::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .explanation-box::-webkit-scrollbar-thumb {
+            background: var(--accent-cyan);
+            border-radius: 3px;
+        }
+        
+        /* Matches Found */
+        .matches-list {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .match-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 3px solid var(--accent-green);
+            margin-bottom: 0.5rem;
+            border-radius: 0 6px 6px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        /* Performance Chart */
+        .chart-container {
+            height: 200px;
+            position: relative;
+        }
+        
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 100%;
+            padding: 1rem;
+        }
+        
+        .bar {
+            width: 32px;
+            border-radius: 6px 6px 0 0;
+            position: relative;
+            transition: height 1s ease;
+        }
+        
+        .bar::after {
+            content: attr(data-value);
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-primary);
+        }
+        
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        
+        .bar.kmp { background: linear-gradient(to top, var(--accent-cyan), rgba(0, 255, 245, 0.5)); }
+        .bar.bm { background: linear-gradient(to top, var(--accent-magenta), rgba(255, 0, 255, 0.5)); }
+        .bar.rk { background: linear-gradient(to top, var(--accent-yellow), rgba(255, 215, 0, 0.5)); }
+        .bar.z { background: linear-gradient(to top, var(--accent-green), rgba(0, 255, 136, 0.5)); }
+        .bar.ac { background: linear-gradient(to top, var(--accent-purple), rgba(157, 78, 221, 0.5)); }
+        .bar.naive { background: linear-gradient(to top, var(--accent-red), rgba(255, 51, 102, 0.5)); }
+        
+        /* Code Display */
+        .code-display {
+            background: #0d0d0d;
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .code-line {
+            padding: 2px 0;
+            transition: background 0.3s ease;
+        }
+        
+        .code-line.active {
+            background: rgba(0, 255, 245, 0.2);
+            border-left: 3px solid var(--accent-cyan);
+            padding-left: 10px;
+            margin-left: -10px;
+        }
+        
+        .code-keyword { color: var(--accent-magenta); }
+        .code-function { color: var(--accent-cyan); }
+        .code-string { color: var(--accent-green); }
+        .code-number { color: var(--accent-yellow); }
+        .code-comment { color: #666; font-style: italic; }
+        
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .comparison-table th, .comparison-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+        }
+        
+        .comparison-table th {
+            font-family: 'Orbitron', monospace;
+            color: var(--accent-cyan);
+            font-weight: 500;
+        }
+        
+        .comparison-table td {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        
+        .badge.fast { background: rgba(0, 255, 136, 0.3); color: var(--accent-green); }
+        .badge.medium { background: rgba(255, 215, 0, 0.3); color: var(--accent-yellow); }
+        .badge.slow { background: rgba(255, 51, 102, 0.3); color: var(--accent-red); }
+        
+        /* ==================== NEW COMPLEX FEATURES ==================== */
+        
+        /* Connection Lines SVG */
+        .connection-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .connection-line {
+            stroke: var(--accent-cyan);
+            stroke-width: 2;
+            fill: none;
+            opacity: 0;
+            filter: drop-shadow(0 0 5px var(--accent-cyan));
+            animation: lineAppear 0.3s ease forwards;
+        }
+        
+        .connection-line.match { stroke: var(--accent-green); filter: drop-shadow(0 0 8px var(--accent-green)); }
+        .connection-line.mismatch { stroke: var(--accent-red); filter: drop-shadow(0 0 8px var(--accent-red)); }
+        
+        @keyframes lineAppear {
+            to { opacity: 0.8; }
+        }
+        
+        /* Heatmap Display */
+        .heatmap-section {
+            margin-top: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+        
+        .heatmap-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-yellow);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .heatmap-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+        }
+        
+        .heat-cell {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .heat-cell:hover::after {
+            content: attr(data-info);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            border: 1px solid var(--accent-cyan);
+            padding: 0.3rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            z-index: 100;
+        }
+        
+        .heat-0 { background: rgba(255, 255, 255, 0.05); }
+        .heat-1 { background: rgba(0, 255, 136, 0.2); }
+        .heat-2 { background: rgba(0, 255, 136, 0.4); }
+        .heat-3 { background: rgba(255, 215, 0, 0.4); }
+        .heat-4 { background: rgba(255, 215, 0, 0.6); }
+        .heat-5 { background: rgba(255, 51, 102, 0.5); }
+        .heat-6 { background: rgba(255, 51, 102, 0.7); color: white; }
+        
+        /* Pseudocode Display */
+        .pseudocode-section {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 1px solid rgba(0, 255, 245, 0.1);
+        }
+        
+        .pseudocode-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-purple);
+            margin-bottom: 0.75rem;
+        }
+        
+        .pseudocode-container {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            line-height: 1.8;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .pseudo-line {
+            padding: 2px 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .pseudo-line.active {
+            background: rgba(157, 78, 221, 0.3);
+            border-left: 3px solid var(--accent-purple);
+            box-shadow: 0 0 15px rgba(157, 78, 221, 0.3);
+        }
+        
+        .pseudo-line-num {
+            color: var(--text-secondary);
+            min-width: 20px;
+            user-select: none;
+        }
+        
+        .pseudo-keyword { color: var(--accent-magenta); }
+        .pseudo-function { color: var(--accent-cyan); }
+        .pseudo-variable { color: var(--accent-yellow); }
+        .pseudo-comment { color: #666; font-style: italic; }
+        
+        /* Step Timeline */
+        .timeline-section {
+            margin-top: 1rem;
+        }
+        
+        .timeline-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-green);
+            margin-bottom: 0.75rem;
+        }
+        
+        .timeline-container {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            max-height: 80px;
+            overflow-y: auto;
+            padding: 0.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        
+        .timeline-dot:hover {
+            transform: scale(1.5);
+            z-index: 10;
+        }
+        
+        .timeline-dot.current {
+            border-color: white;
+            box-shadow: 0 0 10px currentColor;
+        }
+        
+        .timeline-dot.match { background: var(--accent-green); }
+        .timeline-dot.mismatch { background: var(--accent-red); }
+        .timeline-dot.skip { background: var(--accent-yellow); }
+        .timeline-dot.found { background: var(--accent-cyan); animation: pulse 1s infinite; }
+        .timeline-dot.other { background: var(--text-secondary); }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 5px var(--accent-cyan); }
+            50% { box-shadow: 0 0 20px var(--accent-cyan), 0 0 30px var(--accent-cyan); }
+        }
+        
+        /* Live Graph */
+        .graph-section {
+            margin-top: 1rem;
+        }
+        
+        .graph-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+        }
+        
+        .graph-canvas {
+            width: 100%;
+            height: 100px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 245, 0.1);
+        }
+        
+        /* Mini Progress Map */
+        .progress-map {
+            margin-top: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 0.75rem;
+        }
+        
+        .progress-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .progress-bar-container {
+            height: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+            border-radius: 12px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+        
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-markers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+        }
+        
+        .progress-marker {
+            position: absolute;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
+        }
+        
+        .progress-text {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: white;
+            text-shadow: 0 0 5px black;
+        }
+        
+        /* Variable Watch Panel */
+        .variable-watch {
+            margin-top: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 0.75rem;
+        }
+        
+        .watch-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.75rem;
+            color: var(--accent-yellow);
+            margin-bottom: 0.5rem;
+        }
+        
+        .watch-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .watch-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        
+        .watch-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+        }
+        
+        .watch-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            color: var(--accent-yellow);
+            margin-top: 0.2rem;
+        }
+        
+        /* Celebration Effects */
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confettiFall 3s ease-out forwards;
+        }
+        
+        @keyframes confettiFall {
+            0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* Keyboard Shortcuts Help */
+        .shortcuts-help {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(0, 255, 245, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            z-index: 100;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        
+        .shortcuts-help:hover {
+            opacity: 1;
+        }
+        
+        .shortcut-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 0.3rem 0;
+        }
+        
+        .shortcut-key {
+            background: var(--bg-tertiary);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            color: var(--accent-cyan);
+        }
+        
+        /* Sound Toggle */
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 255, 245, 0.3);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+        
+        .sound-toggle:hover {
+            background: rgba(0, 255, 245, 0.2);
+            transform: scale(1.1);
+        }
+        
+        .sound-toggle.muted {
+            opacity: 0.5;
+        }
+        
+        /* Glowing Character Effect */
+        .char-box.glow-pulse {
+            animation: glowPulse 0.5s ease;
+        }
+        
+        @keyframes glowPulse {
+            0% { box-shadow: 0 0 5px currentColor; }
+            50% { box-shadow: 0 0 30px currentColor, 0 0 50px currentColor; }
+            100% { box-shadow: 0 0 5px currentColor; }
+        }
+        
+        /* Scan Line Effect */
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--accent-cyan), transparent);
+            pointer-events: none;
+            opacity: 0;
+            transition: left 0.1s linear;
+        }
+        
+        .char-container {
+            position: relative;
+        }
+        
+        .char-container.scanning .scan-line {
+            opacity: 0.8;
+            animation: scanMove 0.5s ease;
+        }
+        
+        @keyframes scanMove {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        
+        /* Floating Particles */
+        .particle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 15s infinite;
+            opacity: 0.5;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(0, 255, 245, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .viz-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .side-panel {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .algorithm-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .side-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="grid-lines"></div>
+    
+    <!-- Floating Particles -->
+    <div id="particles"></div>
+    
+    <!-- Sound Toggle -->
+    <div class="sound-toggle" id="soundToggle" title="Toggle Sound Effects">🔊</div>
+    
+    <!-- Keyboard Shortcuts Help -->
+    <div class="shortcuts-help">
+        <div style="color: var(--accent-cyan); margin-bottom: 0.5rem;">⌨️ Shortcuts</div>
+        <div class="shortcut-item"><span class="shortcut-key">Space</span><span>Play/Pause</span></div>
+        <div class="shortcut-item"><span class="shortcut-key">→</span><span>Step Forward</span></div>
+        <div class="shortcut-item"><span class="shortcut-key">R</span><span>Reset</span></div>
+        <div class="shortcut-item"><span class="shortcut-key">1-6</span><span>Select Algo</span></div>
+    </div>
+    
+    <!-- Celebration Container -->
+    <div class="celebration" id="celebration"></div>
+    
+    <header>
+        <h1>🧬 PATTERN SEARCH LAB</h1>
+        <p class="subtitle">[ ADVANCED STRING MATCHING ALGORITHM VISUALIZER ]</p>
+    </header>
+    
+    <div class="container">
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <label>📜 TEXT TO SEARCH</label>
+                    <textarea id="textInput" placeholder="Enter the text to search in...">ABABDABACDABABCABAB</textarea>
+                </div>
+                <div class="input-wrapper">
+                    <label>🔍 PATTERN TO FIND</label>
+                    <input type="text" id="patternInput" placeholder="Enter pattern..." value="ABABCABAB">
+                </div>
+            </div>
+            
+            <div class="algorithm-grid">
+                <div class="algo-card kmp selected" data-algo="kmp">
+                    <h3>⚡ KMP</h3>
+                    <p>Knuth-Morris-Pratt</p>
+                    <div class="complexity">O(n + m)</div>
+                </div>
+                <div class="algo-card bm" data-algo="bm">
+                    <h3>🚀 Boyer-Moore</h3>
+                    <p>Bad Character Heuristic</p>
+                    <div class="complexity">O(n/m) best</div>
+                </div>
+                <div class="algo-card rk" data-algo="rk">
+                    <h3>🔢 Rabin-Karp</h3>
+                    <p>Rolling Hash</p>
+                    <div class="complexity">O(n + m) avg</div>
+                </div>
+                <div class="algo-card z" data-algo="z">
+                    <h3>📊 Z-Algorithm</h3>
+                    <p>Z-Array Construction</p>
+                    <div class="complexity">O(n + m)</div>
+                </div>
+                <div class="algo-card ac" data-algo="ac">
+                    <h3>🌳 Aho-Corasick</h3>
+                    <p>Trie + Failure Links</p>
+                    <div class="complexity">O(n + m + z)</div>
+                </div>
+                <div class="algo-card sa" data-algo="naive">
+                    <h3>🐢 Naive</h3>
+                    <p>Brute Force</p>
+                    <div class="complexity">O(n × m)</div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" id="startBtn">▶ START VISUALIZATION</button>
+                <button class="btn btn-secondary" id="stepBtn">⏭ STEP</button>
+                <button class="btn btn-secondary" id="resetBtn">↺ RESET</button>
+                <button class="btn btn-secondary" id="compareBtn">📊 COMPARE ALL</button>
+                <div class="speed-control">
+                    <label>⏱ SPEED</label>
+                    <input type="range" class="speed-slider" id="speedSlider" min="50" max="2000" value="500">
+                    <span id="speedValue">500ms</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Visualization -->
+        <div class="viz-container">
+            <div class="main-viz">
+                <div class="viz-header">
+                    <span class="viz-title" id="algoTitle">⚡ KMP Algorithm</span>
+                    <span class="step-counter">Step: <span id="stepCount">0</span></span>
+                </div>
+                
+                <div class="string-display">
+                    <div class="string-label text">
+                        <span class="icon"></span>
+                        TEXT (n = <span id="textLength">0</span>)
+                    </div>
+                    <div class="char-container" id="textDisplay">
+                        <div class="scan-line"></div>
+                    </div>
+                </div>
+                
+                
+                <div class="string-display">
+                    <div class="string-label pattern">
+                        <span class="icon"></span>
+                        PATTERN (m = <span id="patternLength">0</span>)
+                    </div>
+                    <div class="char-container" id="patternDisplay"></div>
+                </div>
+                
+                <div class="preprocessing-display" id="preprocessingSection">
+                    <div class="preprocessing-title" id="preprocessingTitle">📊 LPS Array (Failure Function)</div>
+                    <div class="lps-container" id="lpsDisplay"></div>
+                </div>
+                
+                <!-- Heatmap Visualization -->
+                <div class="heatmap-section">
+                    <div class="heatmap-title">🔥 Comparison Heatmap</div>
+                    <div class="heatmap-container" id="heatmapDisplay"></div>
+                </div>
+                
+                <!-- Variable Watch -->
+                <div class="variable-watch">
+                    <div class="watch-title">👁️ Variable Watch</div>
+                    <div class="watch-grid">
+                        <div class="watch-item">
+                            <div class="watch-name">i (text)</div>
+                            <div class="watch-value" id="watchI">-</div>
+                        </div>
+                        <div class="watch-item">
+                            <div class="watch-name">j (pattern)</div>
+                            <div class="watch-value" id="watchJ">-</div>
+                        </div>
+                        <div class="watch-item">
+                            <div class="watch-name">state</div>
+                            <div class="watch-value" id="watchState">-</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Progress Map -->
+                <div class="progress-map">
+                    <div class="progress-title">📍 Search Progress</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progressFill" style="width: 0%"></div>
+                        <div class="progress-markers" id="progressMarkers"></div>
+                        <div class="progress-text" id="progressText">0%</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="side-panel">
+                <!-- Statistics -->
+                <div class="info-card">
+                    <h3 style="color: var(--accent-cyan);">📈 Statistics</h3>
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="comparisonCount">0</div>
+                            <div class="stat-label">Comparisons</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="matchCount">0</div>
+                            <div class="stat-label">Matches Found</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="skipCount">0</div>
+                            <div class="stat-label">Skips/Jumps</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="efficiency">0%</div>
+                            <div class="stat-label">Efficiency</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Current Step Explanation -->
+                <div class="info-card">
+                    <h3 style="color: var(--accent-magenta);">💡 Current Step</h3>
+                    <div class="explanation-box" id="explanation">
+                        Select an algorithm and click START to begin the visualization.
+                    </div>
+                    
+                    <!-- Step Timeline -->
+                    <div class="timeline-section">
+                        <div class="timeline-title">📍 Step History</div>
+                        <div class="timeline-container" id="stepTimeline"></div>
+                    </div>
+                </div>
+                
+                <!-- Pseudocode Display -->
+                <div class="info-card">
+                    <h3 style="color: var(--accent-purple);">📝 Algorithm Pseudocode</h3>
+                    <div class="pseudocode-section">
+                        <div class="pseudocode-container" id="pseudocodeDisplay"></div>
+                    </div>
+                </div>
+                
+                <!-- Matches Found -->
+                <div class="info-card">
+                    <h3 style="color: var(--accent-green);">🎯 Matches Found</h3>
+                    <div class="matches-list" id="matchesList">
+                        <p style="color: var(--text-secondary); font-size: 0.85rem;">No matches found yet...</p>
+                    </div>
+                </div>
+                
+                <!-- Live Comparison Graph -->
+                <div class="info-card">
+                    <h3 style="color: var(--accent-cyan);">📈 Live Comparisons Graph</h3>
+                    <div class="graph-section">
+                        <canvas class="graph-canvas" id="liveGraph"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Algorithm Comparison -->
+                <div class="info-card">
+                    <h3 style="color: var(--accent-yellow);">⚖️ Performance</h3>
+                    <div class="chart-container">
+                        <div class="bar-chart" id="performanceChart">
+                            <div class="bar kmp" style="height: 0%;" data-value="0">
+                                <span class="bar-label">KMP</span>
+                            </div>
+                            <div class="bar bm" style="height: 0%;" data-value="0">
+                                <span class="bar-label">Boyer-Moore</span>
+                            </div>
+                            <div class="bar rk" style="height: 0%;" data-value="0">
+                                <span class="bar-label">Rabin-Karp</span>
+                            </div>
+                            <div class="bar z" style="height: 0%;" data-value="0">
+                                <span class="bar-label">Z-Algo</span>
+                            </div>
+                            <div class="bar ac" style="height: 0%;" data-value="0">
+                                <span class="bar-label">Aho-C</span>
+                            </div>
+                            <div class="bar naive" style="height: 0%;" data-value="0">
+                                <span class="bar-label">Naive</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Comparison Modal -->
+    <div class="modal" id="comparisonModal">
+        <div class="modal-content">
+            <h2 style="font-family: 'Orbitron', monospace; color: var(--accent-cyan); margin-bottom: 1rem;">📊 Algorithm Comparison Results</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Comparisons</th>
+                        <th>Time (ms)</th>
+                        <th>Matches</th>
+                        <th>Rating</th>
+                    </tr>
+                </thead>
+                <tbody id="comparisonTableBody">
+                </tbody>
+            </table>
+            <button class="btn btn-secondary" style="margin-top: 1rem;" onclick="document.getElementById('comparisonModal').classList.remove('active')">Close</button>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== ALGORITHM IMPLEMENTATIONS ====================
+        
+        class PatternSearchVisualizer {
+            constructor() {
+                this.text = '';
+                this.pattern = '';
+                this.currentAlgo = 'kmp';
+                this.animationSpeed = 500;
+                this.isRunning = false;
+                this.stepIndex = 0;
+                this.steps = [];
+                this.stats = {
+                    comparisons: 0,
+                    matches: 0,
+                    skips: 0
+                };
+                this.matchPositions = [];
+                this.heatmap = [];
+                this.graphData = [];
+                this.soundEnabled = true;
+                this.audioContext = null;
+                
+                this.initElements();
+                this.initEventListeners();
+                this.initAudio();
+                this.createParticles();
+                this.initGraph();
+                this.renderPseudocode();
+            }
+            
+            initElements() {
+                this.textInput = document.getElementById('textInput');
+                this.patternInput = document.getElementById('patternInput');
+                this.textDisplay = document.getElementById('textDisplay');
+                this.patternDisplay = document.getElementById('patternDisplay');
+                this.lpsDisplay = document.getElementById('lpsDisplay');
+                this.stepCount = document.getElementById('stepCount');
+                this.explanation = document.getElementById('explanation');
+                this.comparisonCount = document.getElementById('comparisonCount');
+                this.matchCount = document.getElementById('matchCount');
+                this.skipCount = document.getElementById('skipCount');
+                this.efficiency = document.getElementById('efficiency');
+                this.matchesList = document.getElementById('matchesList');
+                this.algoTitle = document.getElementById('algoTitle');
+                this.preprocessingTitle = document.getElementById('preprocessingTitle');
+                this.speedSlider = document.getElementById('speedSlider');
+                this.speedValue = document.getElementById('speedValue');
+                
+                // New complex elements
+                this.heatmapDisplay = document.getElementById('heatmapDisplay');
+                this.stepTimeline = document.getElementById('stepTimeline');
+                this.pseudocodeDisplay = document.getElementById('pseudocodeDisplay');
+                this.liveGraph = document.getElementById('liveGraph');
+                this.progressFill = document.getElementById('progressFill');
+                this.progressMarkers = document.getElementById('progressMarkers');
+                this.progressText = document.getElementById('progressText');
+                this.watchI = document.getElementById('watchI');
+                this.watchJ = document.getElementById('watchJ');
+                this.watchState = document.getElementById('watchState');
+                this.soundToggle = document.getElementById('soundToggle');
+                this.celebration = document.getElementById('celebration');
+            }
+            
+            initEventListeners() {
+                document.getElementById('startBtn').addEventListener('click', () => this.start());
+                document.getElementById('stepBtn').addEventListener('click', () => this.step());
+                document.getElementById('resetBtn').addEventListener('click', () => this.reset());
+                document.getElementById('compareBtn').addEventListener('click', () => this.compareAll());
+                
+                document.querySelectorAll('.algo-card').forEach((card, idx) => {
+                    card.addEventListener('click', () => {
+                        document.querySelectorAll('.algo-card').forEach(c => c.classList.remove('selected'));
+                        card.classList.add('selected');
+                        this.currentAlgo = card.dataset.algo;
+                        this.updateAlgoTitle();
+                        this.renderPseudocode();
+                    });
+                });
+                
+                this.speedSlider.addEventListener('input', (e) => {
+                    this.animationSpeed = parseInt(e.target.value);
+                    this.speedValue.textContent = `${this.animationSpeed}ms`;
+                });
+                
+                this.textInput.addEventListener('input', () => this.renderInitialState());
+                this.patternInput.addEventListener('input', () => this.renderInitialState());
+                
+                // Sound toggle
+                this.soundToggle.addEventListener('click', () => {
+                    this.soundEnabled = !this.soundEnabled;
+                    this.soundToggle.textContent = this.soundEnabled ? '🔊' : '🔇';
+                    this.soundToggle.classList.toggle('muted', !this.soundEnabled);
+                });
+                
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                    
+                    switch(e.code) {
+                        case 'Space':
+                            e.preventDefault();
+                            this.isRunning ? this.pause() : this.start();
+                            break;
+                        case 'ArrowRight':
+                            e.preventDefault();
+                            this.step();
+                            break;
+                        case 'KeyR':
+                            e.preventDefault();
+                            this.reset();
+                            break;
+                        case 'Digit1': this.selectAlgorithm(0); break;
+                        case 'Digit2': this.selectAlgorithm(1); break;
+                        case 'Digit3': this.selectAlgorithm(2); break;
+                        case 'Digit4': this.selectAlgorithm(3); break;
+                        case 'Digit5': this.selectAlgorithm(4); break;
+                        case 'Digit6': this.selectAlgorithm(5); break;
+                    }
+                });
+            }
+            
+            selectAlgorithm(index) {
+                const cards = document.querySelectorAll('.algo-card');
+                if (cards[index]) {
+                    cards[index].click();
+                }
+            }
+            
+            initAudio() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.log('Audio not supported');
+                }
+            }
+            
+            playSound(type) {
+                if (!this.soundEnabled || !this.audioContext) return;
+                
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+                
+                const frequencies = {
+                    match: 523.25,    // C5
+                    mismatch: 261.63, // C4
+                    found: 783.99,    // G5
+                    skip: 392.00      // G4
+                };
+                
+                oscillator.frequency.value = frequencies[type] || 440;
+                oscillator.type = type === 'found' ? 'sine' : 'square';
+                
+                gainNode.gain.setValueAtTime(0.1, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
+                
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + 0.1);
+            }
+            
+            initGraph() {
+                if (!this.liveGraph) return;
+                this.graphCtx = this.liveGraph.getContext('2d');
+                this.liveGraph.width = this.liveGraph.offsetWidth;
+                this.liveGraph.height = this.liveGraph.offsetHeight;
+            }
+            
+            updateGraph() {
+                if (!this.graphCtx) return;
+                
+                const ctx = this.graphCtx;
+                const width = this.liveGraph.width;
+                const height = this.liveGraph.height;
+                
+                ctx.clearRect(0, 0, width, height);
+                
+                // Draw grid
+                ctx.strokeStyle = 'rgba(0, 255, 245, 0.1)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < height; i += 20) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, i);
+                    ctx.lineTo(width, i);
+                    ctx.stroke();
+                }
+                
+                if (this.graphData.length < 2) return;
+                
+                const maxVal = Math.max(...this.graphData, 1);
+                const step = width / Math.max(this.graphData.length - 1, 1);
+                
+                // Draw line
+                ctx.beginPath();
+                ctx.strokeStyle = '#00fff5';
+                ctx.lineWidth = 2;
+                ctx.shadowColor = '#00fff5';
+                ctx.shadowBlur = 10;
+                
+                this.graphData.forEach((val, i) => {
+                    const x = i * step;
+                    const y = height - (val / maxVal) * (height - 20) - 10;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+                
+                // Draw points
+                ctx.fillStyle = '#00fff5';
+                this.graphData.forEach((val, i) => {
+                    const x = i * step;
+                    const y = height - (val / maxVal) * (height - 20) - 10;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                
+                ctx.shadowBlur = 0;
+            }
+            
+            createParticles() {
+                const container = document.getElementById('particles');
+                for (let i = 0; i < 20; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 15 + 's';
+                    particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                    container.appendChild(particle);
+                }
+            }
+            
+            // Pseudocode for each algorithm
+            getPseudocode() {
+                const codes = {
+                    kmp: [
+                        { line: 'function KMP(text, pattern):', highlight: 'init' },
+                        { line: '  lps = buildLPS(pattern)', highlight: 'preprocessing' },
+                        { line: '  i = 0, j = 0', highlight: 'init' },
+                        { line: '  while i < len(text):', highlight: 'loop' },
+                        { line: '    if pattern[j] == text[i]:', highlight: 'compare' },
+                        { line: '      i++, j++', highlight: 'match' },
+                        { line: '    if j == len(pattern):', highlight: 'check' },
+                        { line: '      FOUND at i - j', highlight: 'found' },
+                        { line: '      j = lps[j - 1]', highlight: 'skip' },
+                        { line: '    elif i < n and mismatch:', highlight: 'mismatch' },
+                        { line: '      if j != 0: j = lps[j-1]', highlight: 'skip' },
+                        { line: '      else: i++', highlight: 'advance' }
+                    ],
+                    bm: [
+                        { line: 'function BoyerMoore(text, pattern):', highlight: 'init' },
+                        { line: '  badChar = buildBadCharTable(pattern)', highlight: 'preprocessing' },
+                        { line: '  i = 0', highlight: 'init' },
+                        { line: '  while i <= len(text) - len(pattern):', highlight: 'loop' },
+                        { line: '    j = len(pattern) - 1', highlight: 'init' },
+                        { line: '    while j >= 0 and match:', highlight: 'compare' },
+                        { line: '      j--', highlight: 'match' },
+                        { line: '    if j < 0:', highlight: 'check' },
+                        { line: '      FOUND at i', highlight: 'found' },
+                        { line: '      i += len(pattern)', highlight: 'skip' },
+                        { line: '    else:', highlight: 'mismatch' },
+                        { line: '      i += badChar shift', highlight: 'skip' }
+                    ],
+                    rk: [
+                        { line: 'function RabinKarp(text, pattern):', highlight: 'init' },
+                        { line: '  pHash = hash(pattern)', highlight: 'preprocessing' },
+                        { line: '  tHash = hash(text[0:m])', highlight: 'preprocessing' },
+                        { line: '  for i in range(n - m + 1):', highlight: 'loop' },
+                        { line: '    if pHash == tHash:', highlight: 'compare' },
+                        { line: '      if verify characters:', highlight: 'compare' },
+                        { line: '        FOUND at i', highlight: 'found' },
+                        { line: '    else:', highlight: 'mismatch' },
+                        { line: '      skip (hash mismatch)', highlight: 'skip' },
+                        { line: '    tHash = rollingHash()', highlight: 'advance' }
+                    ],
+                    z: [
+                        { line: 'function ZAlgorithm(text, pattern):', highlight: 'init' },
+                        { line: '  concat = pattern + "$" + text', highlight: 'preprocessing' },
+                        { line: '  Z = computeZArray(concat)', highlight: 'preprocessing' },
+                        { line: '  for i in range(len(concat)):', highlight: 'loop' },
+                        { line: '    if Z[i] == len(pattern):', highlight: 'compare' },
+                        { line: '      FOUND at i - m - 1', highlight: 'found' },
+                        { line: '    // Z[i] = longest match from i', highlight: 'compare' }
+                    ],
+                    ac: [
+                        { line: 'function AhoCorasick(text, pattern):', highlight: 'init' },
+                        { line: '  trie = buildTrie(pattern)', highlight: 'preprocessing' },
+                        { line: '  failure = buildFailureLinks()', highlight: 'preprocessing' },
+                        { line: '  state = 0', highlight: 'init' },
+                        { line: '  for i in range(len(text)):', highlight: 'loop' },
+                        { line: '    while no transition:', highlight: 'compare' },
+                        { line: '      state = failure[state]', highlight: 'skip' },
+                        { line: '    if text[i] matches:', highlight: 'compare' },
+                        { line: '      state++', highlight: 'match' },
+                        { line: '    if state == len(pattern):', highlight: 'check' },
+                        { line: '      FOUND', highlight: 'found' }
+                    ],
+                    naive: [
+                        { line: 'function Naive(text, pattern):', highlight: 'init' },
+                        { line: '  for i in range(n - m + 1):', highlight: 'loop' },
+                        { line: '    match = true', highlight: 'init' },
+                        { line: '    for j in range(m):', highlight: 'loop' },
+                        { line: '      if text[i+j] != pattern[j]:', highlight: 'compare' },
+                        { line: '        match = false', highlight: 'mismatch' },
+                        { line: '        break', highlight: 'mismatch' },
+                        { line: '    if match:', highlight: 'check' },
+                        { line: '      FOUND at i', highlight: 'found' }
+                    ]
+                };
+                return codes[this.currentAlgo] || codes.kmp;
+            }
+            
+            renderPseudocode() {
+                if (!this.pseudocodeDisplay) return;
+                
+                const code = this.getPseudocode();
+                this.pseudocodeDisplay.innerHTML = code.map((item, idx) => `
+                    <div class="pseudo-line" data-highlight="${item.highlight}" data-line="${idx}">
+                        <span class="pseudo-line-num">${idx + 1}</span>
+                        <span>${this.highlightSyntax(item.line)}</span>
+                    </div>
+                `).join('');
+            }
+            
+            highlightSyntax(line) {
+                return line
+                    .replace(/(function|for|while|if|elif|else|return|break|and|or|in|range)/g, '<span class="pseudo-keyword">$1</span>')
+                    .replace(/(buildLPS|buildBadCharTable|hash|rollingHash|verify|computeZArray|buildTrie|buildFailureLinks)/g, '<span class="pseudo-function">$1</span>')
+                    .replace(/(FOUND)/g, '<span class="pseudo-function" style="color: var(--accent-green);">$1</span>')
+                    .replace(/(\/\/.*)/g, '<span class="pseudo-comment">$1</span>');
+            }
+            
+            highlightPseudocodeLine(highlightType) {
+                if (!this.pseudocodeDisplay) return;
+                
+                document.querySelectorAll('.pseudo-line').forEach(line => {
+                    line.classList.remove('active');
+                    if (line.dataset.highlight === highlightType) {
+                        line.classList.add('active');
+                        line.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                });
+            }
+            
+            initHeatmap() {
+                if (!this.heatmapDisplay) return;
+                
+                this.heatmap = new Array(this.text.length).fill(0);
+                this.renderHeatmap();
+            }
+            
+            renderHeatmap() {
+                if (!this.heatmapDisplay) return;
+                
+                this.heatmapDisplay.innerHTML = this.heatmap.map((count, idx) => {
+                    const level = Math.min(6, count);
+                    return `<div class="heat-cell heat-${level}" data-info="Index ${idx}: ${count} comparisons">${this.text[idx] || ''}</div>`;
+                }).join('');
+            }
+            
+            updateHeatmap(index) {
+                if (index >= 0 && index < this.heatmap.length) {
+                    this.heatmap[index]++;
+                    this.renderHeatmap();
+                }
+            }
+            
+            addTimelineDot(type) {
+                if (!this.stepTimeline) return;
+                
+                const dot = document.createElement('div');
+                dot.className = `timeline-dot ${type}`;
+                dot.title = `Step ${this.stepIndex}: ${type}`;
+                dot.dataset.step = this.stepIndex;
+                dot.addEventListener('click', () => this.jumpToStep(parseInt(dot.dataset.step)));
+                this.stepTimeline.appendChild(dot);
+                
+                // Update current indicator
+                document.querySelectorAll('.timeline-dot').forEach(d => d.classList.remove('current'));
+                dot.classList.add('current');
+                
+                // Scroll to latest
+                this.stepTimeline.scrollLeft = this.stepTimeline.scrollWidth;
+            }
+            
+            jumpToStep(targetStep) {
+                // Reset and replay to target step
+                this.pause();
+                const wasRunning = this.isRunning;
+                this.stepIndex = 0;
+                
+                // Clear visuals
+                document.querySelectorAll('.char-box').forEach(box => {
+                    box.classList.remove('current', 'match', 'mismatch', 'found', 'comparing');
+                });
+                
+                // Replay steps up to target
+                for (let i = 0; i <= targetStep && i < this.steps.length; i++) {
+                    this.executeStep(this.steps[i], true);
+                    this.stepIndex = i + 1;
+                }
+                
+                this.stepCount.textContent = this.stepIndex;
+                
+                // Update timeline current
+                document.querySelectorAll('.timeline-dot').forEach((d, idx) => {
+                    d.classList.toggle('current', idx === targetStep);
+                });
+            }
+            
+            updateProgress() {
+                if (!this.progressFill || !this.steps.length) return;
+                
+                const percent = (this.stepIndex / this.steps.length) * 100;
+                this.progressFill.style.width = percent + '%';
+                this.progressText.textContent = Math.round(percent) + '%';
+            }
+            
+            updateProgressMarkers() {
+                if (!this.progressMarkers) return;
+                
+                this.progressMarkers.innerHTML = '';
+                this.matchPositions.forEach(pos => {
+                    const percent = (pos / this.text.length) * 100;
+                    const marker = document.createElement('div');
+                    marker.className = 'progress-marker';
+                    marker.style.left = percent + '%';
+                    marker.title = `Match at position ${pos}`;
+                    this.progressMarkers.appendChild(marker);
+                });
+            }
+            
+            updateVariableWatch(step) {
+                if (this.watchI) this.watchI.textContent = step.i !== undefined ? step.i : step.textPos !== undefined ? step.textPos : '-';
+                if (this.watchJ) this.watchJ.textContent = step.j !== undefined ? step.j : step.patternPos !== undefined ? step.patternPos : '-';
+                if (this.watchState) {
+                    if (step.zValue !== undefined) this.watchState.textContent = `Z:${step.zValue}`;
+                    else if (step.skip !== undefined) this.watchState.textContent = `+${step.skip}`;
+                    else this.watchState.textContent = step.type || '-';
+                }
+            }
+            
+            triggerCelebration() {
+                if (!this.celebration) return;
+                
+                const colors = ['#00fff5', '#ff00ff', '#ffd700', '#00ff88', '#ff3366'];
+                
+                for (let i = 0; i < 50; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    this.celebration.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }
+            }
+            
+            updateAlgoTitle() {
+                const titles = {
+                    'kmp': '⚡ KMP Algorithm',
+                    'bm': '🚀 Boyer-Moore Algorithm',
+                    'rk': '🔢 Rabin-Karp Algorithm',
+                    'z': '📊 Z-Algorithm',
+                    'ac': '🌳 Aho-Corasick Algorithm',
+                    'naive': '🐢 Naive Algorithm'
+                };
+                this.algoTitle.textContent = titles[this.currentAlgo];
+                
+                const preprocessingTitles = {
+                    'kmp': '📊 LPS Array (Failure Function)',
+                    'bm': '📊 Bad Character Table',
+                    'rk': '📊 Hash Values',
+                    'z': '📊 Z-Array',
+                    'ac': '📊 Trie Structure',
+                    'naive': '📊 No Preprocessing'
+                };
+                this.preprocessingTitle.textContent = preprocessingTitles[this.currentAlgo];
+            }
+            
+            renderInitialState() {
+                this.text = this.textInput.value;
+                this.pattern = this.patternInput.value;
+                
+                document.getElementById('textLength').textContent = this.text.length;
+                document.getElementById('patternLength').textContent = this.pattern.length;
+                
+                this.renderString(this.textDisplay, this.text, 'text');
+                this.renderString(this.patternDisplay, this.pattern, 'pattern');
+            }
+            
+            renderString(container, str, type) {
+                // Preserve scan line if exists
+                const scanLine = container.querySelector('.scan-line');
+                container.innerHTML = '';
+                
+                for (let i = 0; i < str.length; i++) {
+                    const charBox = document.createElement('div');
+                    charBox.className = 'char-box';
+                    charBox.id = `${type}-${i}`;
+                    charBox.innerHTML = `<span class="index">${i}</span>${str[i]}`;
+                    container.appendChild(charBox);
+                }
+                
+                // Re-add scan line for text container
+                if (type === 'text') {
+                    const newScanLine = document.createElement('div');
+                    newScanLine.className = 'scan-line';
+                    container.appendChild(newScanLine);
+                }
+            }
+            
+            // ==================== KMP ALGORITHM ====================
+            buildLPS(pattern) {
+                const m = pattern.length;
+                const lps = new Array(m).fill(0);
+                let length = 0;
+                let i = 1;
+                
+                const steps = [];
+                steps.push({
+                    type: 'init',
+                    lps: [...lps],
+                    explanation: `Initializing LPS array of length ${m} with all zeros.`
+                });
+                
+                while (i < m) {
+                    if (pattern[i] === pattern[length]) {
+                        length++;
+                        lps[i] = length;
+                        steps.push({
+                            type: 'lps_match',
+                            i, length,
+                            lps: [...lps],
+                            explanation: `Match! pattern[${i}]='${pattern[i]}' equals pattern[${length-1}]='${pattern[length-1]}'. LPS[${i}] = ${length}`
+                        });
+                        i++;
+                    } else {
+                        if (length !== 0) {
+                            const oldLength = length;
+                            length = lps[length - 1];
+                            steps.push({
+                                type: 'lps_fallback',
+                                i, oldLength, newLength: length,
+                                lps: [...lps],
+                                explanation: `Mismatch! Falling back from length ${oldLength} to ${length} using LPS[${oldLength-1}]`
+                            });
+                        } else {
+                            lps[i] = 0;
+                            steps.push({
+                                type: 'lps_zero',
+                                i,
+                                lps: [...lps],
+                                explanation: `No prefix match. LPS[${i}] = 0`
+                            });
+                            i++;
+                        }
+                    }
+                }
+                
+                return { lps, steps };
+            }
+            
+            searchKMP() {
+                const { lps, steps: lpsSteps } = this.buildLPS(this.pattern);
+                const steps = [];
+                const n = this.text.length;
+                const m = this.pattern.length;
+                let i = 0, j = 0;
+                let comparisons = 0;
+                let skips = 0;
+                const matches = [];
+                
+                // Add LPS preprocessing steps
+                lpsSteps.forEach(s => steps.push({ ...s, phase: 'preprocessing' }));
+                
+                steps.push({
+                    phase: 'search',
+                    type: 'start',
+                    i: 0, j: 0,
+                    lps: [...lps],
+                    explanation: `Starting search. Text pointer i=0, Pattern pointer j=0`
+                });
+                
+                while (i < n) {
+                    comparisons++;
+                    
+                    if (this.pattern[j] === this.text[i]) {
+                        steps.push({
+                            phase: 'search',
+                            type: 'match',
+                            i, j,
+                            textPos: i,
+                            patternPos: j,
+                            lps: [...lps],
+                            explanation: `Match! text[${i}]='${this.text[i]}' equals pattern[${j}]='${this.pattern[j]}'`
+                        });
+                        i++;
+                        j++;
+                    }
+                    
+                    if (j === m) {
+                        matches.push(i - j);
+                        steps.push({
+                            phase: 'search',
+                            type: 'found',
+                            position: i - j,
+                            i, j,
+                            lps: [...lps],
+                            explanation: `🎉 Pattern found at position ${i - j}!`
+                        });
+                        const oldJ = j;
+                        j = lps[j - 1];
+                        skips += oldJ - j;
+                        steps.push({
+                            phase: 'search',
+                            type: 'continue',
+                            i, j,
+                            skip: oldJ - j,
+                            lps: [...lps],
+                            explanation: `Continuing search. Using LPS to skip ${oldJ - j} comparisons. j now = ${j}`
+                        });
+                    } else if (i < n && this.pattern[j] !== this.text[i]) {
+                        steps.push({
+                            phase: 'search',
+                            type: 'mismatch',
+                            i, j,
+                            textPos: i,
+                            patternPos: j,
+                            lps: [...lps],
+                            explanation: `Mismatch! text[${i}]='${this.text[i]}' ≠ pattern[${j}]='${this.pattern[j]}'`
+                        });
+                        
+                        if (j !== 0) {
+                            const oldJ = j;
+                            j = lps[j - 1];
+                            skips += oldJ - j;
+                            steps.push({
+                                phase: 'search',
+                                type: 'skip',
+                                i, j,
+                                skip: oldJ - j,
+                                lps: [...lps],
+                                explanation: `Using LPS[${oldJ-1}]=${j}. Skipped ${oldJ - j} comparisons!`
+                            });
+                        } else {
+                            i++;
+                            steps.push({
+                                phase: 'search',
+                                type: 'advance',
+                                i, j,
+                                lps: [...lps],
+                                explanation: `j=0, moving to next position in text. i now = ${i}`
+                            });
+                        }
+                    }
+                }
+                
+                return { steps, matches, comparisons, skips, lps };
+            }
+            
+            // ==================== BOYER-MOORE ALGORITHM ====================
+            buildBadCharTable(pattern) {
+                const table = {};
+                for (let i = 0; i < pattern.length - 1; i++) {
+                    table[pattern[i]] = pattern.length - 1 - i;
+                }
+                return table;
+            }
+            
+            searchBoyerMoore() {
+                const steps = [];
+                const badChar = this.buildBadCharTable(this.pattern);
+                const n = this.text.length;
+                const m = this.pattern.length;
+                let i = 0;
+                let comparisons = 0;
+                let skips = 0;
+                const matches = [];
+                
+                // Show bad character table
+                const tableEntries = Object.entries(badChar).map(([k, v]) => `${k}:${v}`).join(', ');
+                steps.push({
+                    phase: 'preprocessing',
+                    type: 'bad_char',
+                    table: badChar,
+                    lps: Object.values(badChar),
+                    explanation: `Bad Character Table: {${tableEntries}}. Shows how far to shift for each character.`
+                });
+                
+                while (i <= n - m) {
+                    let j = m - 1;
+                    
+                    steps.push({
+                        phase: 'search',
+                        type: 'align',
+                        i, j,
+                        textPos: i + j,
+                        patternPos: j,
+                        lps: Object.values(badChar),
+                        explanation: `Aligning pattern at position ${i}. Starting from right end (j=${j}).`
+                    });
+                    
+                    while (j >= 0 && this.pattern[j] === this.text[i + j]) {
+                        comparisons++;
+                        steps.push({
+                            phase: 'search',
+                            type: 'match',
+                            i, j,
+                            textPos: i + j,
+                            patternPos: j,
+                            lps: Object.values(badChar),
+                            explanation: `Match! text[${i+j}]='${this.text[i+j]}' equals pattern[${j}]='${this.pattern[j]}'`
+                        });
+                        j--;
+                    }
+                    
+                    if (j < 0) {
+                        matches.push(i);
+                        steps.push({
+                            phase: 'search',
+                            type: 'found',
+                            position: i,
+                            i, j: 0,
+                            lps: Object.values(badChar),
+                            explanation: `🎉 Pattern found at position ${i}!`
+                        });
+                        i += m;
+                        skips += m - 1;
+                    } else {
+                        comparisons++;
+                        const badCharVal = badChar[this.text[i + j]] || m;
+                        const shift = Math.max(1, j - (m - 1 - (badChar[this.text[i + j]] !== undefined ? badChar[this.text[i + j]] : -1)));
+                        
+                        steps.push({
+                            phase: 'search',
+                            type: 'mismatch',
+                            i, j,
+                            textPos: i + j,
+                            patternPos: j,
+                            lps: Object.values(badChar),
+                            explanation: `Mismatch! text[${i+j}]='${this.text[i+j]}' ≠ pattern[${j}]='${this.pattern[j]}'`
+                        });
+                        
+                        const actualShift = Math.max(1, badCharVal);
+                        steps.push({
+                            phase: 'search',
+                            type: 'skip',
+                            i, j,
+                            skip: actualShift,
+                            lps: Object.values(badChar),
+                            explanation: `Bad char '${this.text[i+j]}' → shifting by ${actualShift} positions!`
+                        });
+                        
+                        skips += actualShift - 1;
+                        i += actualShift;
+                    }
+                }
+                
+                return { steps, matches, comparisons, skips, lps: Object.values(badChar) };
+            }
+            
+            // ==================== RABIN-KARP ALGORITHM ====================
+            searchRabinKarp() {
+                const steps = [];
+                const d = 256; // Number of characters in the input alphabet
+                const q = 101; // A prime number
+                const n = this.text.length;
+                const m = this.pattern.length;
+                let h = 1;
+                let p = 0; // Hash value for pattern
+                let t = 0; // Hash value for text
+                let comparisons = 0;
+                let skips = 0;
+                const matches = [];
+                
+                // Calculate h = d^(m-1) % q
+                for (let i = 0; i < m - 1; i++) {
+                    h = (h * d) % q;
+                }
+                
+                // Calculate initial hash values
+                for (let i = 0; i < m; i++) {
+                    p = (d * p + this.pattern.charCodeAt(i)) % q;
+                    t = (d * t + this.text.charCodeAt(i)) % q;
+                }
+                
+                steps.push({
+                    phase: 'preprocessing',
+                    type: 'hash_init',
+                    patternHash: p,
+                    textHash: t,
+                    lps: [p],
+                    explanation: `Hash initialized. Pattern hash: ${p}, First window hash: ${t}`
+                });
+                
+                // Slide the pattern over text
+                for (let i = 0; i <= n - m; i++) {
+                    comparisons++;
+                    
+                    steps.push({
+                        phase: 'search',
+                        type: 'hash_compare',
+                        i,
+                        patternHash: p,
+                        textHash: t,
+                        textPos: i,
+                        patternPos: 0,
+                        lps: [p, t],
+                        explanation: `Position ${i}: Pattern hash=${p}, Window hash=${t}`
+                    });
+                    
+                    if (p === t) {
+                        // Hash match, verify characters
+                        let match = true;
+                        for (let j = 0; j < m; j++) {
+                            comparisons++;
+                            if (this.text[i + j] !== this.pattern[j]) {
+                                match = false;
+                                steps.push({
+                                    phase: 'search',
+                                    type: 'spurious',
+                                    i, j,
+                                    textPos: i + j,
+                                    patternPos: j,
+                                    lps: [p, t],
+                                    explanation: `Spurious hit! Hash matched but characters differ at position ${j}`
+                                });
+                                break;
+                            }
+                        }
+                        
+                        if (match) {
+                            matches.push(i);
+                            steps.push({
+                                phase: 'search',
+                                type: 'found',
+                                position: i,
+                                i,
+                                lps: [p, t],
+                                explanation: `🎉 Pattern found at position ${i}! Hash and characters match.`
+                            });
+                        }
+                    } else {
+                        skips++;
+                        steps.push({
+                            phase: 'search',
+                            type: 'hash_mismatch',
+                            i,
+                            textPos: i,
+                            patternPos: 0,
+                            lps: [p, t],
+                            explanation: `Hash mismatch (${p} ≠ ${t}). Skip character comparison!`
+                        });
+                    }
+                    
+                    // Calculate hash for next window
+                    if (i < n - m) {
+                        t = (d * (t - this.text.charCodeAt(i) * h) + this.text.charCodeAt(i + m)) % q;
+                        if (t < 0) t += q;
+                        
+                        steps.push({
+                            phase: 'search',
+                            type: 'rolling_hash',
+                            i: i + 1,
+                            newHash: t,
+                            lps: [p, t],
+                            explanation: `Rolling hash: Remove '${this.text[i]}', Add '${this.text[i + m]}' → New hash: ${t}`
+                        });
+                    }
+                }
+                
+                return { steps, matches, comparisons, skips, lps: [p] };
+            }
+            
+            // ==================== Z-ALGORITHM ====================
+            searchZAlgorithm() {
+                const steps = [];
+                const concat = this.pattern + '$' + this.text;
+                const n = concat.length;
+                const z = new Array(n).fill(0);
+                let l = 0, r = 0;
+                let comparisons = 0;
+                let skips = 0;
+                const matches = [];
+                const m = this.pattern.length;
+                
+                steps.push({
+                    phase: 'preprocessing',
+                    type: 'concat',
+                    concat,
+                    lps: z.slice(0, m),
+                    explanation: `Concatenated string: "${this.pattern}$${this.text.substring(0, 20)}..."`
+                });
+                
+                for (let i = 1; i < n; i++) {
+                    if (i < r) {
+                        z[i] = Math.min(r - i, z[i - l]);
+                        skips++;
+                    }
+                    
+                    while (i + z[i] < n && concat[z[i]] === concat[i + z[i]]) {
+                        z[i]++;
+                        comparisons++;
+                    }
+                    
+                    if (i + z[i] > r) {
+                        l = i;
+                        r = i + z[i];
+                    }
+                    
+                    // Check if we found a match
+                    if (i > m && z[i] === m) {
+                        const pos = i - m - 1;
+                        matches.push(pos);
+                        steps.push({
+                            phase: 'search',
+                            type: 'found',
+                            position: pos,
+                            i,
+                            zValue: z[i],
+                            lps: z.slice(0, m),
+                            textPos: pos,
+                            patternPos: 0,
+                            explanation: `🎉 Pattern found at position ${pos}! Z[${i}] = ${m}`
+                        });
+                    } else if (i > m) {
+                        // Show comparison step with pattern highlighting
+                        const textPosition = i - m - 1;
+                        for (let k = 0; k < Math.min(z[i], m); k++) {
+                            steps.push({
+                                phase: 'search',
+                                type: 'match',
+                                i,
+                                zValue: z[i],
+                                textPos: textPosition + k,
+                                patternPos: k,
+                                lps: z.slice(0, m),
+                                explanation: `Comparing text[${textPosition + k}]='${this.text[textPosition + k]}' with pattern[${k}]='${this.pattern[k]}' ✓`
+                            });
+                        }
+                        
+                        // Show final Z value for this position
+                        steps.push({
+                            phase: 'search',
+                            type: z[i] === 0 ? 'mismatch' : 'z_check',
+                            i,
+                            zValue: z[i],
+                            textPos: textPosition,
+                            patternPos: Math.min(z[i], m - 1),
+                            lps: z.slice(0, m),
+                            explanation: z[i] === 0 
+                                ? `Position ${textPosition}: No match at start (Z[${i}] = 0)`
+                                : `Position ${textPosition}: Z[${i}] = ${z[i]} (need ${m} for full match)`
+                        });
+                    }
+                }
+                
+                // Display Z-array for pattern part
+                steps.unshift({
+                    phase: 'preprocessing',
+                    type: 'z_array',
+                    zArray: z.slice(0, m),
+                    lps: z.slice(0, m),
+                    explanation: `Z-array for pattern: [${z.slice(0, m).join(', ')}]`
+                });
+                
+                return { steps, matches, comparisons, skips, lps: z.slice(0, m) };
+            }
+            
+            // ==================== NAIVE ALGORITHM ====================
+            searchNaive() {
+                const steps = [];
+                const n = this.text.length;
+                const m = this.pattern.length;
+                let comparisons = 0;
+                const matches = [];
+                
+                steps.push({
+                    phase: 'preprocessing',
+                    type: 'none',
+                    lps: [],
+                    explanation: 'Naive algorithm requires no preprocessing. Starting brute force search.'
+                });
+                
+                for (let i = 0; i <= n - m; i++) {
+                    steps.push({
+                        phase: 'search',
+                        type: 'align',
+                        i,
+                        j: 0,
+                        textPos: i,
+                        patternPos: 0,
+                        lps: [],
+                        explanation: `Trying to match pattern at position ${i}`
+                    });
+                    
+                    let match = true;
+                    for (let j = 0; j < m; j++) {
+                        comparisons++;
+                        
+                        if (this.text[i + j] === this.pattern[j]) {
+                            steps.push({
+                                phase: 'search',
+                                type: 'match',
+                                i, j,
+                                textPos: i + j,
+                                patternPos: j,
+                                lps: [],
+                                explanation: `Match! text[${i+j}]='${this.text[i+j]}' equals pattern[${j}]='${this.pattern[j]}'`
+                            });
+                        } else {
+                            steps.push({
+                                phase: 'search',
+                                type: 'mismatch',
+                                i, j,
+                                textPos: i + j,
+                                patternPos: j,
+                                lps: [],
+                                explanation: `Mismatch! text[${i+j}]='${this.text[i+j]}' ≠ pattern[${j}]='${this.pattern[j]}'`
+                            });
+                            match = false;
+                            break;
+                        }
+                    }
+                    
+                    if (match) {
+                        matches.push(i);
+                        steps.push({
+                            phase: 'search',
+                            type: 'found',
+                            position: i,
+                            i,
+                            lps: [],
+                            explanation: `🎉 Pattern found at position ${i}!`
+                        });
+                    }
+                }
+                
+                return { steps, matches, comparisons, skips: 0, lps: [] };
+            }
+            
+            // ==================== AHO-CORASICK ALGORITHM ====================
+            searchAhoCorasick() {
+                const steps = [];
+                const n = this.text.length;
+                const m = this.pattern.length;
+                let comparisons = 0;
+                let skips = 0;
+                const matches = [];
+                
+                // Build failure function (similar to KMP's LPS)
+                const failure = new Array(m).fill(0);
+                let k = 0;
+                
+                steps.push({
+                    phase: 'preprocessing',
+                    type: 'trie_init',
+                    lps: [...failure],
+                    explanation: `Building Aho-Corasick automaton. Creating trie with single pattern "${this.pattern}"`
+                });
+                
+                // Build failure links
+                for (let i = 1; i < m; i++) {
+                    while (k > 0 && this.pattern[i] !== this.pattern[k]) {
+                        k = failure[k - 1];
+                    }
+                    if (this.pattern[i] === this.pattern[k]) {
+                        k++;
+                    }
+                    failure[i] = k;
+                }
+                
+                steps.push({
+                    phase: 'preprocessing',
+                    type: 'failure_links',
+                    lps: [...failure],
+                    explanation: `Failure links computed: [${failure.join(', ')}]. These allow skipping on mismatch.`
+                });
+                
+                // Search using the automaton
+                let state = 0;
+                
+                steps.push({
+                    phase: 'search',
+                    type: 'align',
+                    i: 0,
+                    j: 0,
+                    textPos: 0,
+                    patternPos: 0,
+                    lps: [...failure],
+                    explanation: `Starting automaton traversal. State = 0, reading text from position 0`
+                });
+                
+                for (let i = 0; i < n; i++) {
+                    comparisons++;
+                    
+                    // Follow failure links until match or state 0
+                    while (state > 0 && this.text[i] !== this.pattern[state]) {
+                        const oldState = state;
+                        state = failure[state - 1];
+                        skips++;
+                        steps.push({
+                            phase: 'search',
+                            type: 'skip',
+                            i,
+                            j: state,
+                            textPos: i,
+                            patternPos: state,
+                            skip: oldState - state,
+                            lps: [...failure],
+                            explanation: `Mismatch! Following failure link: state ${oldState} → ${state}`
+                        });
+                    }
+                    
+                    if (this.text[i] === this.pattern[state]) {
+                        steps.push({
+                            phase: 'search',
+                            type: 'match',
+                            i,
+                            j: state,
+                            textPos: i,
+                            patternPos: state,
+                            lps: [...failure],
+                            explanation: `Match! text[${i}]='${this.text[i]}' = pattern[${state}]. State: ${state} → ${state + 1}`
+                        });
+                        state++;
+                        
+                        if (state === m) {
+                            const pos = i - m + 1;
+                            matches.push(pos);
+                            steps.push({
+                                phase: 'search',
+                                type: 'found',
+                                position: pos,
+                                i,
+                                j: 0,
+                                textPos: pos,
+                                patternPos: 0,
+                                lps: [...failure],
+                                explanation: `🎉 Pattern found at position ${pos}! Resetting via failure link.`
+                            });
+                            state = failure[state - 1];
+                            steps.push({
+                                phase: 'search',
+                                type: 'align',
+                                i: i + 1,
+                                j: state,
+                                textPos: i + 1,
+                                patternPos: state,
+                                lps: [...failure],
+                                explanation: `Continuing search. State reset to ${state} via failure link.`
+                            });
+                        }
+                    } else {
+                        steps.push({
+                            phase: 'search',
+                            type: 'mismatch',
+                            i,
+                            j: state,
+                            textPos: i,
+                            patternPos: state,
+                            lps: [...failure],
+                            explanation: `Mismatch! text[${i}]='${this.text[i]}' ≠ pattern[${state}]='${this.pattern[state]}'. State stays at ${state}`
+                        });
+                        
+                        // Reset to state 0 and show it
+                        if (state === 0) {
+                            steps.push({
+                                phase: 'search',
+                                type: 'advance',
+                                i: i + 1,
+                                j: 0,
+                                textPos: i + 1,
+                                patternPos: 0,
+                                lps: [...failure],
+                                explanation: `At state 0, moving to next character. Position ${i + 1}`
+                            });
+                        }
+                    }
+                }
+                
+                return { steps, matches, comparisons, skips, lps: failure };
+            }
+            
+            // ==================== MAIN CONTROL METHODS ====================
+            start() {
+                if (this.isRunning) {
+                    this.pause();
+                    return;
+                }
+                
+                this.reset();
+                this.text = this.textInput.value;
+                this.pattern = this.patternInput.value;
+                
+                if (!this.text || !this.pattern) {
+                    this.explanation.innerHTML = '<span style="color: var(--accent-red);">⚠️ Please enter both text and pattern!</span>';
+                    return;
+                }
+                
+                this.renderInitialState();
+                
+                // Initialize complex visualizations
+                this.initHeatmap();
+                this.graphData = [];
+                this.initGraph();
+                this.renderPseudocode();
+                
+                // Run selected algorithm
+                let result;
+                switch (this.currentAlgo) {
+                    case 'kmp': result = this.searchKMP(); break;
+                    case 'bm': result = this.searchBoyerMoore(); break;
+                    case 'rk': result = this.searchRabinKarp(); break;
+                    case 'z': result = this.searchZAlgorithm(); break;
+                    case 'ac': result = this.searchAhoCorasick(); break;
+                    case 'naive': result = this.searchNaive(); break;
+                    default: result = this.searchKMP();
+                }
+                
+                this.steps = result.steps;
+                this.matchPositions = result.matches;
+                this.stats.comparisons = result.comparisons;
+                this.stats.skips = result.skips;
+                this.stats.matches = result.matches.length;
+                
+                // Render LPS/preprocessing array
+                this.renderLPS(result.lps);
+                
+                // Update progress markers for found matches
+                this.updateProgressMarkers();
+                
+                // Resume audio context if needed
+                if (this.audioContext && this.audioContext.state === 'suspended') {
+                    this.audioContext.resume();
+                }
+                
+                this.isRunning = true;
+                document.getElementById('startBtn').textContent = '⏸ PAUSE';
+                this.runAnimation();
+            }
+            
+            pause() {
+                this.isRunning = false;
+                document.getElementById('startBtn').textContent = '▶ RESUME';
+            }
+            
+            step() {
+                if (this.stepIndex >= this.steps.length) {
+                    this.explanation.innerHTML += '<br><br><span style="color: var(--accent-green);">✅ Algorithm completed!</span>';
+                    return;
+                }
+                
+                if (this.steps.length === 0) {
+                    this.start();
+                    this.pause();
+                    return;
+                }
+                
+                this.executeStep(this.steps[this.stepIndex]);
+                this.stepIndex++;
+                this.stepCount.textContent = this.stepIndex;
+            }
+            
+            async runAnimation() {
+                while (this.isRunning && this.stepIndex < this.steps.length) {
+                    this.executeStep(this.steps[this.stepIndex]);
+                    this.stepIndex++;
+                    this.stepCount.textContent = this.stepIndex;
+                    await this.sleep(this.animationSpeed);
+                }
+                
+                if (this.stepIndex >= this.steps.length) {
+                    this.isRunning = false;
+                    document.getElementById('startBtn').textContent = '▶ START VISUALIZATION';
+                    this.explanation.innerHTML += '<br><br><span style="color: var(--accent-green);">✅ Algorithm completed!</span>';
+                    this.showFinalResults();
+                }
+            }
+            
+            executeStep(step, silent = false) {
+                // Clear previous highlights
+                document.querySelectorAll('.char-box').forEach(box => {
+                    box.classList.remove('current', 'match', 'mismatch', 'comparing', 'glow-pulse');
+                });
+                document.querySelectorAll('.lps-box').forEach(box => {
+                    box.classList.remove('highlight');
+                });
+                
+                // Update explanation
+                this.explanation.textContent = step.explanation;
+                
+                // Handle different step types
+                if (step.phase === 'search') {
+                    // Determine the pattern position to highlight
+                    let patternPosToHighlight = step.patternPos;
+                    
+                    // For alignment/skip/advance steps, reset pattern highlight to index 0
+                    const resetTypes = ['align', 'advance', 'skip', 'continue', 'start', 'hash_compare', 'hash_mismatch', 'rolling_hash', 'z_check'];
+                    if (resetTypes.includes(step.type)) {
+                        patternPosToHighlight = step.j !== undefined ? step.j : 0;
+                    }
+                    
+                    // Highlight text position
+                    if (step.textPos !== undefined) {
+                        const textBox = document.getElementById(`text-${step.textPos}`);
+                        if (textBox) {
+                            const className = step.type === 'mismatch' ? 'mismatch' : 
+                                              step.type === 'match' ? 'match' : 
+                                              step.type === 'found' ? 'found' : 'current';
+                            textBox.classList.add(className, 'glow-pulse');
+                        }
+                        
+                        // Update heatmap
+                        if (!silent) this.updateHeatmap(step.textPos);
+                    }
+                    
+                    // Highlight pattern position
+                    if (patternPosToHighlight !== undefined) {
+                        const patternBox = document.getElementById(`pattern-${patternPosToHighlight}`);
+                        if (patternBox) {
+                            patternBox.classList.add(step.type === 'mismatch' ? 'mismatch' : 
+                                                     step.type === 'match' ? 'match' : 'comparing');
+                        }
+                    }
+                    
+                    // For mismatch followed by reset, also show pattern[0] as the next comparison point
+                    if (step.type === 'skip' || step.type === 'advance' || step.type === 'align') {
+                        const patternBox0 = document.getElementById('pattern-0');
+                        if (patternBox0) {
+                            patternBox0.classList.add('current');
+                        }
+                    }
+                    
+                    // Highlight found pattern
+                    if (step.type === 'found') {
+                        for (let i = 0; i < this.pattern.length; i++) {
+                            const textBox = document.getElementById(`text-${step.position + i}`);
+                            if (textBox) {
+                                textBox.classList.add('found');
+                            }
+                        }
+                        this.addMatchToList(step.position);
+                        if (!silent) {
+                            this.triggerCelebration();
+                            this.playSound('found');
+                        }
+                    } else if (step.type === 'match' && !silent) {
+                        this.playSound('match');
+                    } else if (step.type === 'mismatch' && !silent) {
+                        this.playSound('mismatch');
+                    } else if (step.type === 'skip' && !silent) {
+                        this.playSound('skip');
+                    }
+                }
+                
+                // Update LPS display highlighting
+                if (step.lps && step.j !== undefined) {
+                    const lpsBox = document.querySelector(`.lps-box:nth-child(${step.j + 1})`);
+                    if (lpsBox) lpsBox.classList.add('highlight');
+                }
+                
+                // Update statistics
+                const currentComparisonCount = Math.floor(this.stepIndex * (this.stats.comparisons / this.steps.length));
+                this.comparisonCount.textContent = currentComparisonCount;
+                this.matchCount.textContent = this.matchPositions.filter(p => 
+                    this.steps.findIndex(s => s.type === 'found' && s.position === p) < this.stepIndex
+                ).length;
+                this.skipCount.textContent = Math.floor(this.stepIndex * (this.stats.skips / this.steps.length));
+                
+                const naiveComparisons = this.text.length * this.pattern.length;
+                const currentComparisons = this.stats.comparisons || 1;
+                const efficiency = Math.round((1 - currentComparisons / naiveComparisons) * 100);
+                this.efficiency.textContent = Math.max(0, efficiency) + '%';
+                
+                // NEW: Update complex visualizations
+                if (!silent) {
+                    // Update variable watch
+                    this.updateVariableWatch(step);
+                    
+                    // Update progress
+                    this.updateProgress();
+                    
+                    // Add timeline dot
+                    const timelineType = ['match', 'mismatch', 'skip', 'found'].includes(step.type) ? step.type : 'other';
+                    this.addTimelineDot(timelineType);
+                    
+                    // Update live graph
+                    this.graphData.push(currentComparisonCount);
+                    if (this.graphData.length > 50) this.graphData.shift();
+                    this.updateGraph();
+                    
+                    // Highlight pseudocode
+                    const highlightMap = {
+                        'init': 'init', 'start': 'init',
+                        'preprocessing': 'preprocessing', 'lps_match': 'preprocessing', 'lps_fallback': 'preprocessing',
+                        'match': 'match', 'compare': 'compare',
+                        'mismatch': 'mismatch',
+                        'found': 'found',
+                        'skip': 'skip', 'advance': 'advance', 'continue': 'skip'
+                    };
+                    this.highlightPseudocodeLine(highlightMap[step.type] || 'loop');
+                }
+            }
+            
+            renderLPS(lps) {
+                this.lpsDisplay.innerHTML = '';
+                if (!lps || lps.length === 0) {
+                    this.lpsDisplay.innerHTML = '<span style="color: var(--text-secondary);">N/A</span>';
+                    return;
+                }
+                
+                for (let i = 0; i < lps.length; i++) {
+                    const box = document.createElement('div');
+                    box.className = 'lps-box';
+                    box.textContent = lps[i];
+                    this.lpsDisplay.appendChild(box);
+                }
+            }
+            
+            addMatchToList(position) {
+                if (this.matchesList.querySelector('p')) {
+                    this.matchesList.innerHTML = '';
+                }
+                
+                const matchItem = document.createElement('div');
+                matchItem.className = 'match-item';
+                matchItem.innerHTML = `
+                    <span style="color: var(--accent-green);">✓</span>
+                    Position <strong>${position}</strong>: 
+                    "...${this.text.substring(Math.max(0, position - 3), position)}<span style="color: var(--accent-yellow)">${this.pattern}</span>${this.text.substring(position + this.pattern.length, position + this.pattern.length + 3)}..."
+                `;
+                this.matchesList.appendChild(matchItem);
+            }
+            
+            showFinalResults() {
+                this.comparisonCount.textContent = this.stats.comparisons;
+                this.matchCount.textContent = this.stats.matches;
+                this.skipCount.textContent = this.stats.skips;
+                
+                // Animate final statistics
+                this.comparisonCount.style.animation = 'none';
+                this.comparisonCount.offsetHeight;
+                this.comparisonCount.style.animation = 'matchPulse 0.5s ease';
+            }
+            
+            reset() {
+                this.isRunning = false;
+                this.stepIndex = 0;
+                this.steps = [];
+                this.matchPositions = [];
+                this.stats = { comparisons: 0, matches: 0, skips: 0 };
+                this.heatmap = [];
+                this.graphData = [];
+                
+                document.getElementById('startBtn').textContent = '▶ START VISUALIZATION';
+                this.stepCount.textContent = '0';
+                this.comparisonCount.textContent = '0';
+                this.matchCount.textContent = '0';
+                this.skipCount.textContent = '0';
+                this.efficiency.textContent = '0%';
+                
+                this.explanation.textContent = 'Select an algorithm and click START to begin the visualization.';
+                this.matchesList.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.85rem;">No matches found yet...</p>';
+                
+                this.renderInitialState();
+                document.querySelectorAll('.char-box').forEach(box => {
+                    box.classList.remove('current', 'match', 'mismatch', 'found', 'comparing', 'glow-pulse');
+                });
+                
+                // Reset new complex elements
+                if (this.stepTimeline) this.stepTimeline.innerHTML = '';
+                if (this.heatmapDisplay) this.heatmapDisplay.innerHTML = '';
+                if (this.progressFill) this.progressFill.style.width = '0%';
+                if (this.progressText) this.progressText.textContent = '0%';
+                if (this.progressMarkers) this.progressMarkers.innerHTML = '';
+                if (this.watchI) this.watchI.textContent = '-';
+                if (this.watchJ) this.watchJ.textContent = '-';
+                if (this.watchState) this.watchState.textContent = '-';
+                if (this.graphCtx) {
+                    this.graphCtx.clearRect(0, 0, this.liveGraph.width, this.liveGraph.height);
+                }
+                
+                // Reset pseudocode highlighting
+                document.querySelectorAll('.pseudo-line').forEach(line => line.classList.remove('active'));
+            }
+            
+            compareAll() {
+                this.text = this.textInput.value;
+                this.pattern = this.patternInput.value;
+                
+                if (!this.text || !this.pattern) {
+                    alert('Please enter both text and pattern!');
+                    return;
+                }
+                
+                const algorithms = [
+                    { name: 'KMP', method: () => this.searchKMP() },
+                    { name: 'Boyer-Moore', method: () => this.searchBoyerMoore() },
+                    { name: 'Rabin-Karp', method: () => this.searchRabinKarp() },
+                    { name: 'Z-Algorithm', method: () => this.searchZAlgorithm() },
+                    { name: 'Aho-Corasick', method: () => this.searchAhoCorasick() },
+                    { name: 'Naive', method: () => this.searchNaive() }
+                ];
+                
+                const results = [];
+                const bars = document.querySelectorAll('.bar');
+                let maxComparisons = 0;
+                
+                algorithms.forEach((algo, idx) => {
+                    const start = performance.now();
+                    const result = algo.method();
+                    const time = performance.now() - start;
+                    
+                    results.push({
+                        name: algo.name,
+                        comparisons: result.comparisons,
+                        time: time.toFixed(3),
+                        matches: result.matches.length
+                    });
+                    
+                    maxComparisons = Math.max(maxComparisons, result.comparisons);
+                });
+                
+                // Update bar chart
+                results.forEach((r, idx) => {
+                    const bar = bars[idx];
+                    if (bar) {
+                        const height = (r.comparisons / maxComparisons) * 100;
+                        bar.style.height = height + '%';
+                        bar.setAttribute('data-value', r.comparisons);
+                    }
+                });
+                
+                // Update modal
+                const tbody = document.getElementById('comparisonTableBody');
+                tbody.innerHTML = '';
+                
+                const sortedResults = [...results].sort((a, b) => a.comparisons - b.comparisons);
+                const minComparisons = sortedResults[0].comparisons;
+                
+                results.forEach(r => {
+                    const row = document.createElement('tr');
+                    let badge = 'medium';
+                    if (r.comparisons === minComparisons) badge = 'fast';
+                    else if (r.comparisons > minComparisons * 2) badge = 'slow';
+                    
+                    row.innerHTML = `
+                        <td>${r.name}</td>
+                        <td>${r.comparisons}</td>
+                        <td>${r.time}</td>
+                        <td>${r.matches}</td>
+                        <td><span class="badge ${badge}">${badge === 'fast' ? '🏆 Fastest' : badge === 'slow' ? '🐢 Slowest' : '⚡ Good'}</span></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                document.getElementById('comparisonModal').classList.add('active');
+            }
+            
+            sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+        
+        // Initialize visualizer when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            const visualizer = new PatternSearchVisualizer();
+            visualizer.renderInitialState();
+        });
+        
+        // Close modal on outside click
+        document.getElementById('comparisonModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('comparisonModal')) {
+                document.getElementById('comparisonModal').classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
