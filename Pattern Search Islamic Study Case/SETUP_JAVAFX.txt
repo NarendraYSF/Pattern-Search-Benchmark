@@ -1,0 +1,94 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                    🎯 JAVAFX SETUP INSTRUCTIONS                              ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+You have Oracle Java 24 installed - Great! But JavaFX needs to be added separately.
+
+═══════════════════════════════════════════════════════════════════════════════
+                         📥 DOWNLOAD JAVAFX SDK
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Open browser and go to: https://openjfx.io/
+
+2. Click "Download" button
+
+3. Choose:
+   - Version: JavaFX 21 or later
+   - Platform: Windows
+   - Type: SDK (not jmods)
+
+4. Download the ZIP file (about 60 MB)
+
+5. Extract to: C:\javafx-sdk-21
+   (You can choose any location, but note the path!)
+
+═══════════════════════════════════════════════════════════════════════════════
+                      🔧 CONFIGURE COMPILATION SCRIPT
+═══════════════════════════════════════════════════════════════════════════════
+
+After downloading JavaFX SDK:
+
+1. Open "compile-gui.bat" in Notepad
+
+2. Find these lines (around line 19-21):
+   REM set JAVAFX_PATH=C:\path\to\javafx-sdk\lib
+   REM javac --module-path "%JAVAFX_PATH%" ...
+
+3. Remove "REM" and update the path:
+   set JAVAFX_PATH=C:\javafx-sdk-21\lib
+   javac --module-path "%JAVAFX_PATH%" --add-modules javafx.controls,javafx.fxml -d bin -encoding UTF-8 src\models\*.java src\algorithms\*.java src\analytics\*.java src\utils\*.java src\services\*.java src\gui\*.java src\*.java
+
+4. Comment out (add REM to) the basic compilation line:
+   REM javac -d bin -encoding UTF-8 src\models\*.java ...
+
+5. Save the file
+
+6. Run: compile-gui.bat
+
+═══════════════════════════════════════════════════════════════════════════════
+                      🚀 ALTERNATIVE: EASIER SOLUTION
+═══════════════════════════════════════════════════════════════════════════════
+
+Instead of manual configuration, you can:
+
+OPTION A: Install Liberica JDK Full (Includes JavaFX)
+   1. Go to: https://bell-sw.com/pages/downloads/
+   2. Download "Liberica JDK 21 Full" for Windows
+   3. Install it
+   4. Run compile-gui.bat (no configuration needed!)
+
+OPTION B: Use Eclipse with e(fx)clipse plugin
+   - Opens GUI development in IDE
+
+═══════════════════════════════════════════════════════════════════════════════
+                              ⚡ QUICK TEST
+═══════════════════════════════════════════════════════════════════════════════
+
+After setup, test with:
+   compile-gui.bat
+
+If successful, you'll see:
+   "✅ Compilation successful!"
+
+Then run:
+   run-gui.bat
+
+═══════════════════════════════════════════════════════════════════════════════
+                           🆘 NEED HELP?
+═══════════════════════════════════════════════════════════════════════════════
+
+If you need help configuring, just tell me:
+1. Where you extracted JavaFX SDK (the path)
+2. I'll create the configured script for you!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Current status:
+✅ Java 24 installed
+❌ JavaFX SDK needed
+📝 Follow steps above to complete setup
+
+═══════════════════════════════════════════════════════════════════════════════
+

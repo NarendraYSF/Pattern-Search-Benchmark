@@ -23,6 +23,13 @@ public class QuranSearchService {
     }
     
     /**
+     * Get the Quran data (for subclass access)
+     */
+    protected List<Surah> getQuranData() {
+        return quranData;
+    }
+    
+    /**
      * Mencari ayat menggunakan algoritma KMP
      */
     public SearchResult searchWithKMP(String keyword) {

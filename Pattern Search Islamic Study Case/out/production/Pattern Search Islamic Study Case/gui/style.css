@@ -1,0 +1,250 @@
+/* Modern CSS Stylesheet for Quran Search GUI */
+
+/* Main Layout */
+.main-layout {
+    -fx-background-color: linear-gradient(to bottom, #f5f7fa, #e8eef5);
+}
+
+/* Header Styles */
+.header {
+    -fx-background-color: linear-gradient(to right, #2c5364, #203a43, #0f2027);
+    -fx-background-radius: 0 0 15 15;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 10, 0, 0, 2);
+}
+
+.title-label {
+    -fx-text-fill: white;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.subtitle-label {
+    -fx-text-fill: #b8e6d5;
+    -fx-font-size: 20px;
+}
+
+.desc-label {
+    -fx-text-fill: #d0e4f5;
+    -fx-font-size: 14px;
+    -fx-font-style: italic;
+}
+
+/* Tab Pane */
+.tab-pane {
+    -fx-tab-min-height: 40px;
+}
+
+.tab-pane .tab {
+    -fx-background-color: #e0e7ee;
+    -fx-background-radius: 10 10 0 0;
+    -fx-border-color: #c0c7ce;
+    -fx-border-width: 1 1 0 1;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: white;
+    -fx-border-color: #2c5364;
+    -fx-border-width: 2 2 0 2;
+}
+
+.tab-pane .tab-label {
+    -fx-text-fill: #2c5364;
+}
+
+/* Content Panel */
+.content-panel {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);
+}
+
+/* Buttons */
+.button {
+    -fx-background-color: #5d6d7e;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 20 8 20;
+    -fx-background-radius: 5;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 3, 0, 0, 1);
+}
+
+.button:hover {
+    -fx-background-color: #4a5a6a;
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
+
+.button:pressed {
+    -fx-background-color: #3a4a5a;
+    -fx-translate-y: 1;
+}
+
+.primary-button {
+    -fx-background-color: linear-gradient(to bottom, #2ecc71, #27ae60);
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 25 10 25;
+    -fx-background-radius: 5;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 5, 0, 0, 2);
+}
+
+.primary-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #27ae60, #229954);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
+
+.primary-button:pressed {
+    -fx-background-color: #1e8449;
+    -fx-translate-y: 1;
+}
+
+/* Text Fields */
+.text-field {
+    -fx-background-color: white;
+    -fx-border-color: #bdc3c7;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-padding: 8;
+    -fx-font-size: 13px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 2, 0, 0, 1);
+}
+
+.text-field:focused {
+    -fx-border-color: #3498db;
+    -fx-border-width: 2;
+}
+
+/* Combo Box */
+.combo-box {
+    -fx-background-color: white;
+    -fx-border-color: #bdc3c7;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-font-size: 13px;
+}
+
+.combo-box:hover {
+    -fx-border-color: #3498db;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: white;
+    -fx-border-color: #3498db;
+}
+
+.combo-box-popup .list-cell {
+    -fx-padding: 8;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #e8f4f8;
+}
+
+/* Text Area (Results) */
+.results-area {
+    -fx-background-color: #f8f9fa;
+    -fx-border-color: #d1d8dd;
+    -fx-border-width: 2;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 15;
+    -fx-font-family: "Consolas", "Monaco", "Courier New", monospace;
+    -fx-font-size: 13px;
+    -fx-text-fill: #2c3e50;
+}
+
+.results-area .scroll-pane {
+    -fx-background-color: transparent;
+}
+
+.results-area .content {
+    -fx-background-color: #f8f9fa;
+}
+
+/* List View */
+.list-view {
+    -fx-background-color: white;
+    -fx-border-color: #d1d8dd;
+    -fx-border-width: 2;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.list-view .list-cell {
+    -fx-padding: 10;
+    -fx-font-size: 13px;
+}
+
+.list-view .list-cell:filled:hover {
+    -fx-background-color: #e8f4f8;
+    -fx-cursor: hand;
+}
+
+.list-view .list-cell:filled:selected {
+    -fx-background-color: #3498db;
+    -fx-text-fill: white;
+}
+
+/* Footer */
+.footer {
+    -fx-background-color: linear-gradient(to right, #34495e, #2c3e50);
+    -fx-border-color: #2c3e50;
+    -fx-border-width: 2 0 0 0;
+}
+
+.status-label {
+    -fx-text-fill: #2ecc71;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.stats-label {
+    -fx-text-fill: #ecf0f1;
+    -fx-font-size: 12px;
+}
+
+.copyright-label {
+    -fx-text-fill: #95a5a6;
+    -fx-font-size: 11px;
+    -fx-font-style: italic;
+}
+
+/* Scroll Bar Styling */
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #95a5a6;
+    -fx-background-radius: 5;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #7f8c8d;
+}
+
+.scroll-bar .track {
+    -fx-background-color: #ecf0f1;
+    -fx-background-radius: 5;
+}
+
+/* Labels */
+.label {
+    -fx-text-fill: #2c3e50;
+}
+
+/* Tooltips */
+.tooltip {
+    -fx-background-color: #34495e;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-padding: 8;
+    -fx-background-radius: 5;
+}
+

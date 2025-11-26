@@ -1,0 +1,79 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                    ⚡ JAVAFX VM OPTIONS - QUICK REFERENCE                    ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Your JavaFX Path: C:\Users\rendr\Documents\javafx-sdk-24.0.1
+
+═══════════════════════════════════════════════════════════════════════════════
+                          📋 VM OPTIONS (COPY THIS)
+═══════════════════════════════════════════════════════════════════════════════
+
+--module-path "C:\Users\rendr\Documents\javafx-sdk-24.0.1\lib" --add-modules javafx.controls,javafx.fxml
+
+═══════════════════════════════════════════════════════════════════════════════
+                        🚀 INTELLIJ SETUP (3 STEPS)
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1: Open Run Configurations
+   └─ Run → Edit Configurations...
+
+STEP 2: Create New Application Configuration
+   └─ Click [+] → Application
+   └─ Name: QuranSearchGUI
+   └─ Main class: gui.QuranSearchGUI
+   └─ Click "Modify options" → Check "Add VM options"
+   └─ Paste VM options above in the VM options field
+
+STEP 3: Run
+   └─ Click [OK]
+   └─ Press Shift+F10 or click Run ▶️
+
+═══════════════════════════════════════════════════════════════════════════════
+                        📚 ALSO ADD JAVAFX LIBRARY
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1: Open Project Structure
+   └─ Press Ctrl+Alt+Shift+S
+   └─ Or: File → Project Structure
+
+STEP 2: Add Library
+   └─ Click "Libraries" (left sidebar)
+   └─ Click [+] → Java
+   └─ Navigate to: C:\Users\rendr\Documents\javafx-sdk-24.0.1\lib
+   └─ Select ALL .jar files
+   └─ Click [OK]
+   └─ Name it: javafx-24
+
+STEP 3: Apply
+   └─ Click [Apply] → [OK]
+
+═══════════════════════════════════════════════════════════════════════════════
+                            ✅ VERIFICATION
+═══════════════════════════════════════════════════════════════════════════════
+
+After setup, your Run Configuration should show:
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ Name: QuranSearchGUI                                                       │
+│ Main class: gui.QuranSearchGUI                                             │
+│ VM options: --module-path "C:\Users\rendr\Documents\javafx-sdk-24.0.1\... │
+│ Working directory: $PROJECT_DIR$                                           │
+└────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+                          🎯 FOR CONSOLE VERSION
+═══════════════════════════════════════════════════════════════════════════════
+
+Create separate configuration:
+   Name: QuranSearch Console
+   Main class: Main
+   VM options: (LEAVE EMPTY - no JavaFX needed)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+For detailed instructions, see: INTELLIJ_JAVAFX_SETUP.md
+
+═══════════════════════════════════════════════════════════════════════════════
+

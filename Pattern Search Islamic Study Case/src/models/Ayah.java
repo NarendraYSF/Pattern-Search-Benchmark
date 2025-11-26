@@ -47,6 +47,19 @@ public class Ayah {
     public String getReference() {
         return String.format("%d:%d", surahNumber, ayahNumber);
     }
+    
+    // Alias methods for compatibility with advanced analytics
+    public String getTextArabic() {
+        return arabicText;
+    }
+    
+    public String getTextTranslation() {
+        return translation;
+    }
+    
+    public String getSurahName() {
+        return "Surah " + surahNumber;
+    }
 
     @Override
     public String toString() {
