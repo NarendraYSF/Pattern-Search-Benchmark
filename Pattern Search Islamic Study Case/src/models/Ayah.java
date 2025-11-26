@@ -1,0 +1,57 @@
+package models;
+
+/**
+ * Representasi dari satu ayat dalam Al-Quran
+ * Menyimpan informasi tentang surah, nomor ayat, dan teks ayat
+ */
+public class Ayah {
+    private int surahNumber;
+    private int ayahNumber;
+    private String arabicText;
+    private String transliteration;
+    private String translation;
+
+    public Ayah(int surahNumber, int ayahNumber, String arabicText, 
+                String transliteration, String translation) {
+        this.surahNumber = surahNumber;
+        this.ayahNumber = ayahNumber;
+        this.arabicText = arabicText;
+        this.transliteration = transliteration;
+        this.translation = translation;
+    }
+
+    // Getters
+    public int getSurahNumber() {
+        return surahNumber;
+    }
+
+    public int getAyahNumber() {
+        return ayahNumber;
+    }
+
+    public String getArabicText() {
+        return arabicText;
+    }
+
+    public String getTransliteration() {
+        return transliteration;
+    }
+
+    public String getTranslation() {
+        return translation;
+    }
+
+    /**
+     * Mendapatkan referensi ayat dalam format "Surah:Ayah"
+     */
+    public String getReference() {
+        return String.format("%d:%d", surahNumber, ayahNumber);
+    }
+
+    @Override
+    public String toString() {
+        return String.format("QS %d:%d\n%s\n%s\nTerjemahan: %s",
+                surahNumber, ayahNumber, arabicText, transliteration, translation);
+    }
+}
+

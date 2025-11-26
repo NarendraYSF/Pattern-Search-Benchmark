@@ -2270,8 +2270,19 @@
                         skips += m - 1;
                     } else {
                         comparisons++;
-                        const badCharVal = badChar[this.text[i + j]] || m;
-                        const shift = Math.max(1, j - (m - 1 - (badChar[this.text[i + j]] !== undefined ? badChar[this.text[i + j]] : -1)));
+                        const mismatchChar = this.text[i + j];
+                        
+                        // Boyer-Moore bad character rule:
+                        // If the mismatched character exists in the pattern, align it
+                        // Otherwise, shift the entire pattern past the mismatch
+                        let shift;
+                        if (badChar[mismatchChar] !== undefined) {
+                            // Character exists in pattern - shift to align it
+                            shift = Math.max(1, j - (m - 1 - badChar[mismatchChar]));
+                        } else {
+                            // Character doesn't exist in pattern - shift past it
+                            shift = j + 1;
+                        }
                         
                         steps.push({
                             phase: 'search',
@@ -2280,21 +2291,20 @@
                             textPos: i + j,
                             patternPos: j,
                             lps: Object.values(badChar),
-                            explanation: `Mismatch! text[${i+j}]='${this.text[i+j]}' ≠ pattern[${j}]='${this.pattern[j]}'`
+                            explanation: `Mismatch! text[${i+j}]='${mismatchChar}' ≠ pattern[${j}]='${this.pattern[j]}'`
                         });
                         
-                        const actualShift = Math.max(1, badCharVal);
                         steps.push({
                             phase: 'search',
                             type: 'skip',
                             i, j,
-                            skip: actualShift,
+                            skip: shift,
                             lps: Object.values(badChar),
-                            explanation: `Bad char '${this.text[i+j]}' → shifting by ${actualShift} positions!`
+                            explanation: `Bad char '${mismatchChar}' → shifting by ${shift} positions!`
                         });
                         
-                        skips += actualShift - 1;
-                        i += actualShift;
+                        skips += shift - 1;
+                        i += shift;
                     }
                 }
                 

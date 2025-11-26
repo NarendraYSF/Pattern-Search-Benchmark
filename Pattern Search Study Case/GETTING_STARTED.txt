@@ -1,0 +1,190 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                ║
+║              PATTERN SEARCH ALGORITHM STUDY CASE - GETTING STARTED             ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+
+┌─ STEP 1: INSTALL DEPENDENCIES ─────────────────────────────────────────────────┐
+│                                                                                 │
+│   Open terminal in project directory and run:                                  │
+│                                                                                 │
+│   pip install -r requirements.txt                                              │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ STEP 2: CHOOSE YOUR PATH ─────────────────────────────────────────────────────┐
+│                                                                                 │
+│   PATH A: Interactive Mode (Recommended for Beginners)                         │
+│   ────────────────────────────────────────────────────────                     │
+│   python main.py                                                               │
+│                                                                                 │
+│   → Get an interactive menu with all options                                   │
+│                                                                                 │
+│                                                                                 │
+│   PATH B: Quick Demo                                                           │
+│   ─────────────────                                                            │
+│   python main.py --demo                                                        │
+│                                                                                 │
+│   → See all 4 algorithms in action immediately                                 │
+│                                                                                 │
+│                                                                                 │
+│   PATH C: Learn About Algorithms                                               │
+│   ──────────────────────────────                                               │
+│   python main.py --info kmp                                                    │
+│                                                                                 │
+│   → Read detailed explanations (try: naive, kmp, boyer-moore, rabin-karp)     │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ QUICK EXAMPLES ───────────────────────────────────────────────────────────────┐
+│                                                                                 │
+│   # Search for a pattern                                                       │
+│   python main.py --text "HELLO WORLD" --pattern "WORLD" --algorithm kmp       │
+│                                                                                 │
+│   # Visualize step-by-step                                                     │
+│   python main.py --text "AABAABA" --pattern "AABA" --visualize --algorithm kmp│
+│                                                                                 │
+│   # Run benchmark                                                              │
+│   python main.py --quick-benchmark                                             │
+│                                                                                 │
+│   # Run example scripts                                                        │
+│   python examples/basic_usage.py                                               │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ PYTHON USAGE ─────────────────────────────────────────────────────────────────┐
+│                                                                                 │
+│   from algorithms import kmp_search                                            │
+│                                                                                 │
+│   text = "AABAACAADAABAABA"                                                    │
+│   pattern = "AABA"                                                             │
+│                                                                                 │
+│   matches = kmp_search(text, pattern)                                          │
+│   print(matches)  # Output: [0, 9, 12]                                         │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ PROJECT STRUCTURE ────────────────────────────────────────────────────────────┐
+│                                                                                 │
+│   Pattern Search Study Case/                                                   │
+│   ├── algorithms/          ← Core algorithm implementations                    │
+│   ├── utils/               ← Visualization & benchmarking tools                │
+│   ├── tests/               ← Comprehensive test suite (30+ tests)              │
+│   ├── examples/            ← Example scripts                                   │
+│   ├── main.py              ← Main application (start here!)                    │
+│   ├── README.md            ← Full documentation                                │
+│   └── QUICKSTART.md        ← 5-minute quick start guide                        │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ ALGORITHMS INCLUDED ──────────────────────────────────────────────────────────┐
+│                                                                                 │
+│   1. NAIVE SEARCH                                                              │
+│      • Simple brute-force                                                      │
+│      • Time: O(m*n)                                                            │
+│      • Best for: Learning, very short patterns                                 │
+│                                                                                 │
+│   2. KNUTH-MORRIS-PRATT (KMP)                                                  │
+│      • Linear time guaranteed                                                  │
+│      • Time: O(m+n)                                                            │
+│      • Best for: DNA sequences, real-time processing                           │
+│                                                                                 │
+│   3. BOYER-MOORE                                                               │
+│      • Often fastest in practice                                               │
+│      • Time: O(n/m) best case!                                                 │
+│      • Best for: Natural language, large texts                                 │
+│                                                                                 │
+│   4. RABIN-KARP                                                                │
+│      • Hash-based matching                                                     │
+│      • Time: O(m+n) average                                                    │
+│      • Best for: Multiple pattern search, plagiarism detection                 │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ FEATURES ─────────────────────────────────────────────────────────────────────┐
+│                                                                                 │
+│   ✓ 4 Pattern search algorithms fully implemented                              │
+│   ✓ Step-by-step visualization of algorithm execution                          │
+│   ✓ Comprehensive benchmark suite                                              │
+│   ✓ 30+ test cases with pytest                                                 │
+│   ✓ Interactive CLI with colored output                                        │
+│   ✓ Extensive documentation and examples                                       │
+│   ✓ Real-world use cases (DNA, text search, etc.)                              │
+│   ✓ Performance comparison and analysis                                        │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ LEARNING PATH ────────────────────────────────────────────────────────────────┐
+│                                                                                 │
+│   1. Run the demo           → python main.py --demo                            │
+│   2. Read about algorithms  → python main.py --info [algorithm]                │
+│   3. Try visualization      → Use --visualize flag                             │
+│   4. Run examples           → python examples/basic_usage.py                   │
+│   5. Study the code         → Read algorithms/*.py files                       │
+│   6. Run tests              → python -m pytest tests/ -v                       │
+│   7. Benchmark              → python main.py --benchmark                       │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ USEFUL COMMANDS ──────────────────────────────────────────────────────────────┐
+│                                                                                 │
+│   # Interactive mode                                                           │
+│   python main.py                                                               │
+│                                                                                 │
+│   # Get help                                                                   │
+│   python main.py --help                                                        │
+│                                                                                 │
+│   # Algorithm information                                                      │
+│   python main.py --info naive                                                  │
+│   python main.py --info kmp                                                    │
+│   python main.py --info boyer-moore                                            │
+│   python main.py --info rabin-karp                                             │
+│                                                                                 │
+│   # Run tests                                                                  │
+│   python -m pytest tests/ -v                                                   │
+│                                                                                 │
+│   # Examples                                                                   │
+│   python examples/basic_usage.py                                               │
+│   python examples/benchmark_example.py                                         │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ DOCUMENTATION FILES ──────────────────────────────────────────────────────────┐
+│                                                                                 │
+│   README.md            → Comprehensive project documentation                   │
+│   QUICKSTART.md        → 5-minute quick start guide                            │
+│   PROJECT_SUMMARY.md   → Detailed project overview and statistics              │
+│   GETTING_STARTED.txt  → This file - visual quick reference                    │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ NEED HELP? ───────────────────────────────────────────────────────────────────┐
+│                                                                                 │
+│   📖 Read QUICKSTART.md for detailed getting started guide                     │
+│   📖 Read README.md for full documentation                                     │
+│   🔍 Check examples/ directory for code examples                               │
+│   🧪 Look at tests/test_algorithms.py for usage examples                       │
+│   💻 Try interactive mode: python main.py                                      │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                ║
+║                          READY TO START! 🚀                                    ║
+║                                                                                ║
+║                   Run: python main.py                                          ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+

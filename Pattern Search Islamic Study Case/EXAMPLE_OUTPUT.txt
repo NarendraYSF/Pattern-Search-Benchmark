@@ -1,0 +1,250 @@
+═══════════════════════════════════════════════════════════════════════════════
+          CONTOH OUTPUT APLIKASI - STUDI KASUS ISLAMI
+═══════════════════════════════════════════════════════════════════════════════
+
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║     📖 STUDI KASUS ISLAMI: ANALISIS TEKS AL-QURAN 📖        ║
+║         Menggunakan Pattern Matching Algorithms              ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+
+بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+
+⏳ Memuat data Al-Quran...
+✅ Data berhasil dimuat: 4 surah dengan sample ayat
+
+═════════════════════════════════════════════════════════════
+                         MENU UTAMA                          
+═════════════════════════════════════════════════════════════
+1. 🔍 Demo Pencarian Kata "Rahman"
+2. ⚡ Demo Perbandingan Algoritma
+3. 🎯 Demo Pencarian Tema "Kesabaran"
+4. 📊 Demo Analisis Frekuensi Kata
+5. 💬 Pencarian Custom
+0. 🚪 Keluar
+═════════════════════════════════════════════════════════════
+Pilih menu (0-5): 1
+
+═══════════════════════════════════════════════════════════
+        DEMO 1: PENCARIAN KATA "RAHMAN" (الرحمن)         
+═══════════════════════════════════════════════════════════
+
+Mencari kata 'rahman' menggunakan algoritma KMP...
+
+╔════════════════════════════════════════════════════════════╗
+║ Algoritma: KMP
+║ Keyword: "rahman"
+║ Ayat ditemukan: 5
+║ Total kemunculan: 5
+║ Waktu eksekusi: 0.3125 ms
+╚════════════════════════════════════════════════════════════╝
+
+📖 Ayat-ayat yang ditemukan:
+
+─────────────────────────────────────────────────────────────
+QS 1:1
+بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+Bismillahir Rahmanir Rahim
+Terjemahan: Dengan nama Allah Yang Maha Pengasih, Maha Penyayang
+
+─────────────────────────────────────────────────────────────
+QS 1:3
+الرَّحْمَٰنِ الرَّحِيمِ
+Ar-Rahmanir Rahim
+Terjemahan: Yang Maha Pengasih, Maha Penyayang
+
+─────────────────────────────────────────────────────────────
+QS 55:1
+الرَّحْمَٰنُ
+Ar-Rahman
+Terjemahan: (Allah) Yang Maha Pengasih
+
+─────────────────────────────────────────────────────────────
+QS 55:2
+عَلَّمَ الْقُرْآنَ
+'Allamal Qur'an
+Terjemahan: Yang telah mengajarkan Al-Qur'an
+
+─────────────────────────────────────────────────────────────
+QS 2:255
+اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ
+Allahu la ilaha illa huwal hayyul qayyum
+Terjemahan: Allah, tidak ada tuhan selain Dia
+
+💡 PENJELASAN ALGORITMA KMP:
+───────────────────────────────────────────────────────────
+KMP (Knuth-Morris-Pratt) menggunakan preprocessing untuk
+membuat LPS array yang membantu menghindari pengecekan ulang
+karakter yang sudah cocok.
+Kompleksitas: O(n + m) - sangat efisien!
+
+═══════════════════════════════════════════════════════════
+═════════════════════════════════════════════════════════════
+Pilih menu (0-5): 2
+
+═══════════════════════════════════════════════════════════
+      DEMO 2: PERBANDINGAN PERFORMA ALGORITMA             
+═══════════════════════════════════════════════════════════
+
+Mencari kata 'allah' dengan semua algoritma...
+
+📊 HASIL PERBANDINGAN:
+
+╔════════════════════════════════════════════════════════════╗
+║ Algoritma: KMP
+║ Keyword: "allah"
+║ Ayat ditemukan: 8
+║ Total kemunculan: 12
+║ Waktu eksekusi: 0.2854 ms
+╚════════════════════════════════════════════════════════════╝
+
+╔════════════════════════════════════════════════════════════╗
+║ Algoritma: Rabin-Karp
+║ Keyword: "allah"
+║ Ayat ditemukan: 8
+║ Total kemunculan: 12
+║ Waktu eksekusi: 0.3421 ms
+╚════════════════════════════════════════════════════════════╝
+
+╔════════════════════════════════════════════════════════════╗
+║ Algoritma: Boyer-Moore
+║ Keyword: "allah"
+║ Ayat ditemukan: 8
+║ Total kemunculan: 12
+║ Waktu eksekusi: 0.2167 ms
+╚════════════════════════════════════════════════════════════╝
+
+
+🏆 ANALISIS PERFORMA:
+───────────────────────────────────────────────────────────
+✨ Algoritma tercepat: Boyer-Moore
+   Waktu: 0.2167 ms
+
+📌 Catatan:
+   • KMP: Stabil dan efisien untuk single pattern
+   • Rabin-Karp: Bagus untuk multiple pattern search
+   • Boyer-Moore: Tercepat untuk long patterns
+
+═══════════════════════════════════════════════════════════
+═════════════════════════════════════════════════════════════
+Pilih menu (0-5): 3
+
+═══════════════════════════════════════════════════════════
+        DEMO 3: PENCARIAN TEMA "KESABARAN" (الصبر)        
+═══════════════════════════════════════════════════════════
+
+Mencari ayat tentang kesabaran dengan keywords:
+  - sabar
+  - sabirin
+  - patience
+
+╔════════════════════════════════════════════════════════════╗
+║ Pencarian Tema: Kesabaran
+║ Keywords: sabar, sabirin, patience
+║ Total ayat ditemukan: 1
+║ Waktu eksekusi: 0.4123 ms
+╚════════════════════════════════════════════════════════════╝
+
+📊 Detail per keyword:
+  - sabar: 1 ayat
+  - sabirin: 1 ayat
+  - patience: 0 ayat
+
+
+📖 Ayat-ayat tentang Kesabaran:
+
+─────────────────────────────────────────────────────────────
+QS 2:153
+يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ
+Ya ayyuhal ladhina amanus ta'inu bis sabri was salah
+Terjemahan: Wahai orang-orang yang beriman! Mohonlah pertolongan 
+(kepada Allah) dengan sabar dan salat. Sungguh, Allah beserta 
+orang-orang yang sabar
+
+
+💡 NILAI ISLAMI:
+───────────────────────────────────────────────────────────
+Kesabaran (Sabr) adalah salah satu sifat mulia dalam Islam.
+Allah SWT menyebutkan kesabaran berkali-kali dalam Al-Quran
+sebagai kunci kesuksesan dan pertolongan-Nya.
+
+═══════════════════════════════════════════════════════════
+═════════════════════════════════════════════════════════════
+Pilih menu (0-5): 4
+
+═══════════════════════════════════════════════════════════
+        DEMO 4: ANALISIS FREKUENSI KATA                    
+═══════════════════════════════════════════════════════════
+
+Menganalisis frekuensi kata-kata penting dalam Al-Quran...
+
+📊 HASIL ANALISIS:
+
+╔════════════════════╦═══════════════╗
+║ Kata               ║ Frekuensi     ║
+╠════════════════════╬═══════════════╣
+║ Allah              ║            12 ║
+║ Rahman             ║             5 ║
+║ Rahim              ║             4 ║
+║ sabar              ║             2 ║
+║ iman               ║             1 ║
+╚════════════════════╩═══════════════╝
+
+💡 INSIGHT:
+───────────────────────────────────────────────────────────
+Analisis frekuensi membantu memahami konsep-konsep yang
+sering ditekankan dalam Al-Quran. Nama 'Allah', 'Rahman',
+dan 'Rahim' menunjukkan pentingnya mengenal sifat-sifat Allah.
+
+═══════════════════════════════════════════════════════════
+═════════════════════════════════════════════════════════════
+Pilih menu (0-5): 5
+
+═══════════════════════════════════════════════════════════
+        PENCARIAN CUSTOM                                   
+═══════════════════════════════════════════════════════════
+
+Masukkan kata yang ingin dicari: pengasih
+
+Pilih algoritma:
+1. KMP
+2. Rabin-Karp
+3. Boyer-Moore
+4. Semua (Perbandingan)
+Pilihan: 4
+
+╔════════════════════════════════════════════════════════════╗
+║ Algoritma: KMP
+║ Keyword: "pengasih"
+║ Ayat ditemukan: 2
+║ Total kemunculan: 3
+║ Waktu eksekusi: 0.1892 ms
+╚════════════════════════════════════════════════════════════╝
+
+╔════════════════════════════════════════════════════════════╗
+║ Algoritma: Rabin-Karp
+║ Keyword: "pengasih"
+║ Ayat ditemukan: 2
+║ Total kemunculan: 3
+║ Waktu eksekusi: 0.2145 ms
+╚════════════════════════════════════════════════════════════╝
+
+╔════════════════════════════════════════════════════════════╗
+║ Algoritma: Boyer-Moore
+║ Keyword: "pengasih"
+║ Ayat ditemukan: 2
+║ Total kemunculan: 3
+║ Waktu eksekusi: 0.1756 ms
+╚════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════
+═════════════════════════════════════════════════════════════
+Pilih menu (0-5): 0
+
+🤲 Jazakallahu Khairan! Semoga bermanfaat.
+
+═══════════════════════════════════════════════════════════════════════════════
+                              END OF EXAMPLE
+═══════════════════════════════════════════════════════════════════════════════
+

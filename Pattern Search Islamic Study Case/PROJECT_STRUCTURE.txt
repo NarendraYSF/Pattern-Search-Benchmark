@@ -1,0 +1,269 @@
+═══════════════════════════════════════════════════════════════════════════════
+  STRUKTUR PROYEK - STUDI KASUS ISLAMI: PATTERN MATCHING DALAM AL-QURAN
+═══════════════════════════════════════════════════════════════════════════════
+
+Pattern Search Islamic Study Case/
+│
+├── 📄 README.md                        # Overview proyek & fitur utama
+├── 📄 DOCUMENTATION.md                 # Dokumentasi teknis lengkap
+├── 📄 CARA_PENGGUNAAN.md              # Panduan penggunaan step-by-step
+├── 📄 EXAMPLE_OUTPUT.txt              # Contoh output aplikasi
+├── 📄 PROJECT_STRUCTURE.txt           # File ini - struktur proyek
+│
+├── 🔧 compile.bat                     # Script compile untuk Windows
+├── 🔧 compile.sh                      # Script compile untuk Linux/Mac
+├── 🔧 run.bat                         # Script run untuk Windows
+├── 🔧 run.sh                          # Script run untuk Linux/Mac
+├── 🔧 test.bat                        # Script test untuk Windows
+├── 🔧 test.sh                         # Script test untuk Linux/Mac
+│
+├── 📁 src/                            # Source code folder
+│   │
+│   ├── 📁 algorithms/                 # ⭐ Implementasi Algoritma Pattern Matching
+│   │   ├── 📄 KMPAlgorithm.java      # Knuth-Morris-Pratt Algorithm
+│   │   │   ├── Method: search()              - Mencari pattern dalam text
+│   │   │   ├── Method: computeLPSArray()     - Preprocessing LPS array
+│   │   │   ├── Method: count()               - Hitung kemunculan
+│   │   │   ├── Method: contains()            - Cek keberadaan pattern
+│   │   │   └── Method: searchIgnoreCase()    - Pencarian case-insensitive
+│   │   │   
+│   │   │   Kompleksitas: O(n + m) guaranteed
+│   │   │   Space: O(m)
+│   │   │   Best for: Single pattern, consistent performance
+│   │   │
+│   │   ├── 📄 RabinKarpAlgorithm.java # Rabin-Karp Algorithm
+│   │   │   ├── Method: search()              - Mencari dengan hashing
+│   │   │   ├── Method: calculateHash()       - Hitung hash value
+│   │   │   ├── Method: recalculateHash()     - Rolling hash technique
+│   │   │   ├── Method: searchMultiplePatterns() - Multiple pattern search
+│   │   │   ├── Method: count()               - Hitung kemunculan
+│   │   │   ├── Method: contains()            - Cek keberadaan
+│   │   │   └── Class: PatternMatch           - Inner class untuk results
+│   │   │   
+│   │   │   Kompleksitas: O(n + m) average, O(nm) worst
+│   │   │   Space: O(1)
+│   │   │   Best for: Multiple patterns, plagiarism detection
+│   │   │
+│   │   └── 📄 BoyerMooreAlgorithm.java # Boyer-Moore Algorithm
+│   │       ├── Method: search()              - Pencarian dari kanan ke kiri
+│   │       ├── Method: buildBadCharTable()   - Bad Character heuristic
+│   │       ├── Method: searchOptimized()     - Dengan Good Suffix
+│   │       ├── Method: buildGoodSuffixTable() - Good Suffix heuristic
+│   │       ├── Method: computeSuffixes()     - Suffix array
+│   │       ├── Method: count()               - Hitung kemunculan
+│   │       ├── Method: contains()            - Cek keberadaan
+│   │       └── Method: searchIgnoreCase()    - Case-insensitive
+│   │       
+│   │       Kompleksitas: O(n/m) best, O(nm) worst
+│   │       Space: O(k) where k = alphabet size
+│   │       Best for: Long patterns, fastest in practice
+│   │
+│   ├── 📁 models/                     # 📊 Data Models
+│   │   ├── 📄 Ayah.java               # Model untuk ayat Al-Quran
+│   │   │   ├── Field: surahNumber     - Nomor surah
+│   │   │   ├── Field: ayahNumber      - Nomor ayat
+│   │   │   ├── Field: arabicText      - Teks Arab asli
+│   │   │   ├── Field: transliteration - Transliterasi Latin
+│   │   │   ├── Field: translation     - Terjemahan Indonesia
+│   │   │   ├── Method: getReference() - Format "Surah:Ayah"
+│   │   │   └── Method: toString()     - Display format
+│   │   │
+│   │   └── 📄 Surah.java              # Model untuk surah Al-Quran
+│   │       ├── Field: number          - Nomor surah
+│   │       ├── Field: nameArabic      - Nama Arab
+│   │       ├── Field: nameEnglish     - Nama English
+│   │       ├── Field: meaning         - Arti nama surah
+│   │       ├── Field: revelationType  - Makkiyah/Madaniyah
+│   │       ├── Field: numberOfAyahs   - Jumlah ayat
+│   │       ├── Field: ayahs           - List ayat-ayat
+│   │       ├── Method: addAyah()      - Tambah ayat
+│   │       ├── Method: getAyah()      - Ambil ayat tertentu
+│   │       └── Method: toString()     - Display format
+│   │
+│   ├── 📁 services/                   # 🔧 Business Logic Layer
+│   │   └── 📄 QuranSearchService.java # Service untuk pencarian Al-Quran
+│   │       ├── Method: searchWithKMP()           - Cari dengan KMP
+│   │       ├── Method: searchWithRabinKarp()     - Cari dengan Rabin-Karp
+│   │       ├── Method: searchWithBoyerMoore()    - Cari dengan Boyer-Moore
+│   │       ├── Method: compareAlgorithms()       - Bandingkan semua algoritma
+│   │       ├── Method: searchTheme()             - Cari berdasarkan tema
+│   │       ├── Method: getWordFrequency()        - Analisis frekuensi kata
+│   │       ├── Class: SearchResult               - Inner class untuk hasil search
+│   │       │   ├── Field: algorithmName
+│   │       │   ├── Field: keyword
+│   │       │   ├── Field: matchedAyahs
+│   │       │   ├── Field: totalOccurrences
+│   │       │   ├── Field: executionTimeMs
+│   │       │   ├── Method: printSummary()        - Print ringkasan
+│   │       │   └── Method: printDetails()        - Print detail lengkap
+│   │       └── Class: ThemeSearchResult          - Inner class untuk tema search
+│   │           ├── Field: themeName
+│   │           ├── Field: keywords
+│   │           ├── Field: keywordResults
+│   │           ├── Field: allMatchedAyahs
+│   │           ├── Field: executionTimeMs
+│   │           └── Method: printSummary()
+│   │
+│   ├── 📁 utils/                      # 🛠️ Utility Classes
+│   │   └── 📄 QuranDataLoader.java    # Data loader untuk Al-Quran
+│   │       ├── Method: loadSampleQuranData()  - Load sample data
+│   │       │   └── Contains:
+│   │       │       ├── Al-Fatihah (7 ayat)    - Surah 1
+│   │       │       ├── Al-Baqarah (3 ayat)    - Surah 2 (sample)
+│   │       │       ├── Ar-Rahman (4 ayat)     - Surah 55 (sample)
+│   │       │       └── Al-Ikhlas (4 ayat)     - Surah 112
+│   │       ├── Method: getAllText()           - Gabung semua text
+│   │       └── Method: findAyahsContaining()  - Cari ayat dengan keyword
+│   │
+│   ├── 📄 Main.java                   # 🚀 Entry Point Aplikasi
+│   │   ├── Method: main()                     - Entry point
+│   │   ├── Method: displayMenu()              - Tampilkan menu
+│   │   ├── Method: demonstrateSearch()        - Demo 1: Cari "Rahman"
+│   │   ├── Method: demonstrateAlgorithmComparison() - Demo 2: Perbandingan
+│   │   ├── Method: demonstrateThemeSearch()   - Demo 3: Tema "Kesabaran"
+│   │   ├── Method: demonstrateWordFrequency() - Demo 4: Frekuensi kata
+│   │   ├── Method: customSearch()             - Demo 5: Custom search
+│   │   └── Method: getIntInput()              - Helper input
+│   │
+│   └── 📄 TestAlgorithms.java         # 🧪 Unit Test Suite
+│       ├── Method: main()                     - Test runner
+│       ├── Method: testKMPAlgorithm()         - Test KMP (4 tests)
+│       ├── Method: testRabinKarpAlgorithm()   - Test Rabin-Karp (4 tests)
+│       ├── Method: testBoyerMooreAlgorithm()  - Test Boyer-Moore (4 tests)
+│       ├── Method: testEdgeCases()            - Test edge cases (4 tests)
+│       ├── Method: testArabicText()           - Test Arabic support (3 tests)
+│       └── Method: assertEquals()             - Assertion helper
+│       
+│       Total: 19 test cases
+│       ✅ All tests passing
+│
+└── 📁 bin/                            # Compiled .class files (generated)
+    ├── algorithms/
+    │   ├── KMPAlgorithm.class
+    │   ├── RabinKarpAlgorithm.class
+    │   ├── RabinKarpAlgorithm$PatternMatch.class
+    │   └── BoyerMooreAlgorithm.class
+    ├── models/
+    │   ├── Ayah.class
+    │   └── Surah.class
+    ├── services/
+    │   ├── QuranSearchService.class
+    │   ├── QuranSearchService$SearchResult.class
+    │   └── QuranSearchService$ThemeSearchResult.class
+    ├── utils/
+    │   └── QuranDataLoader.class
+    ├── Main.class
+    └── TestAlgorithms.class
+
+═══════════════════════════════════════════════════════════════════════════════
+                            📊 STATISTIK PROYEK
+═══════════════════════════════════════════════════════════════════════════════
+
+Total Files:            20 files
+Total Java Files:       10 files
+Total Lines of Code:    ~2,500+ lines
+
+Breakdown by Component:
+├── Algorithms:         ~800 lines (3 files)
+├── Models:            ~150 lines (2 files)
+├── Services:          ~300 lines (1 file)
+├── Utils:             ~200 lines (1 file)
+├── Main Application:  ~450 lines (1 file)
+└── Tests:             ~300 lines (1 file)
+
+Documentation:
+├── README.md:          ~100 lines
+├── DOCUMENTATION.md:   ~400 lines
+├── CARA_PENGGUNAAN.md: ~450 lines
+├── EXAMPLE_OUTPUT.txt: ~250 lines
+└── PROJECT_STRUCTURE:  This file
+
+═══════════════════════════════════════════════════════════════════════════════
+                         🎯 FITUR & CAPABILITIES
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ Pattern Matching Algorithms:
+   • KMP (Knuth-Morris-Pratt)
+   • Rabin-Karp
+   • Boyer-Moore (with Bad Character & Good Suffix rules)
+
+✅ Search Capabilities:
+   • Single keyword search
+   • Multiple keyword search (theme-based)
+   • Case-insensitive search
+   • Arabic text support
+   • Transliteration search
+   • Translation search
+
+✅ Analysis Features:
+   • Algorithm performance comparison
+   • Word frequency analysis
+   • Execution time measurement
+   • Theme-based analysis
+
+✅ Data Support:
+   • Arabic text (UTF-8)
+   • Transliteration (Latin)
+   • Indonesian translation
+   • Surah metadata (Makkiyah/Madaniyah)
+   • Ayat references (QS format)
+
+✅ User Interface:
+   • Interactive console menu
+   • Beautiful formatted output
+   • Detailed search results
+   • Performance metrics
+   • Islamic insights
+
+✅ Testing:
+   • 19 comprehensive unit tests
+   • Edge case testing
+   • Arabic text testing
+   • All algorithms verified
+
+═══════════════════════════════════════════════════════════════════════════════
+                          🎓 LEARNING OBJECTIVES
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Algorithm Analysis:
+   ✓ Understand time & space complexity
+   ✓ Compare algorithm performance
+   ✓ Learn preprocessing techniques
+   ✓ Master string matching patterns
+
+2. Software Engineering:
+   ✓ Object-oriented design
+   ✓ Clean code principles
+   ✓ Service layer architecture
+   ✓ Testing strategies
+
+3. Islamic Studies:
+   ✓ Al-Quran structure
+   ✓ Thematic analysis
+   ✓ Digital Islamic scholarship
+   ✓ Text analysis methods
+
+4. Practical Skills:
+   ✓ Java programming
+   ✓ UTF-8 encoding
+   ✓ Performance benchmarking
+   ✓ Documentation writing
+
+═══════════════════════════════════════════════════════════════════════════════
+                           🚀 QUICK START GUIDE
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Compile:        compile.bat  (Windows) or ./compile.sh  (Linux/Mac)
+2. Run Tests:      test.bat     (Windows) or ./test.sh     (Linux/Mac)
+3. Run App:        run.bat      (Windows) or ./run.sh      (Linux/Mac)
+
+OR Manually:
+1. javac -d bin -encoding UTF-8 src/**/*.java
+2. java -cp bin TestAlgorithms
+3. java -cp bin Main
+
+═══════════════════════════════════════════════════════════════════════════════
+                          بارك الله فيكم
+                    Semoga Proyek Ini Bermanfaat
+═══════════════════════════════════════════════════════════════════════════════
+
