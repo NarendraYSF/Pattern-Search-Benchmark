@@ -14,7 +14,7 @@ public class Surah {
     private String meaning;
     private String revelationType; // Makkiyah atau Madaniyah
     private int numberOfAyahs;
-    private List<Ayah> ayahs;
+    private List<Ayat> ayahs;
 
     public Surah(int number, String nameArabic, String nameEnglish, 
                  String meaning, String revelationType, int numberOfAyahs) {
@@ -27,7 +27,7 @@ public class Surah {
         this.ayahs = new ArrayList<>();
     }
 
-    public void addAyah(Ayah ayah) {
+    public void addAyah(Ayat ayah) {
         this.ayahs.add(ayah);
     }
 
@@ -56,11 +56,11 @@ public class Surah {
         return numberOfAyahs;
     }
 
-    public List<Ayah> getAyahs() {
+    public List<Ayat> getAyahs() {
         return ayahs;
     }
 
-    public Ayah getAyah(int ayahNumber) {
+    public Ayat getAyah(int ayahNumber) {
         if (ayahNumber > 0 && ayahNumber <= ayahs.size()) {
             return ayahs.get(ayahNumber - 1);
         }

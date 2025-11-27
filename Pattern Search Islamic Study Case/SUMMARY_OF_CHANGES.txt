@@ -272,3 +272,4 @@ For any questions or issues, refer to:
 • GUI_README.md        - Complete documentation
 • CHANGELOG_GUI.md     - Detailed changes
 
+

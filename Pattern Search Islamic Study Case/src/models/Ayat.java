@@ -4,14 +4,14 @@ package models;
  * Representasi dari satu ayat dalam Al-Quran
  * Menyimpan informasi tentang surah, nomor ayat, dan teks ayat
  */
-public class Ayah {
+public class Ayat {
     private int surahNumber;
     private int ayahNumber;
     private String arabicText;
     private String transliteration;
     private String translation;
 
-    public Ayah(int surahNumber, int ayahNumber, String arabicText, 
+    public Ayat(int surahNumber, int ayahNumber, String arabicText, 
                 String transliteration, String translation) {
         this.surahNumber = surahNumber;
         this.ayahNumber = ayahNumber;
@@ -42,7 +42,7 @@ public class Ayah {
     }
 
     /**
-     * Mendapatkan referensi ayat dalam format "Surah:Ayah"
+     * Mendapatkan referensi ayat dalam format "Surah:Ayat"
      */
     public String getReference() {
         return String.format("%d:%d", surahNumber, ayahNumber);

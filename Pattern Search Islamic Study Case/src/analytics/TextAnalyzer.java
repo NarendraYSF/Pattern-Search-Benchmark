@@ -1,6 +1,6 @@
 package analytics;
 
-import models.Ayah;
+import models.Ayat;
 import models.Surah;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -14,7 +14,7 @@ public class TextAnalyzer {
     /**
      * Calculate TF-IDF scores for words across documents (ayahs)
      */
-    public static Map<String, Double> calculateTFIDF(List<Ayah> ayahs, String targetWord) {
+    public static Map<String, Double> calculateTFIDF(List<Ayat> ayahs, String targetWord) {
         Map<String, Double> tfidfScores = new HashMap<>();
         targetWord = targetWord.toLowerCase();
         
@@ -22,7 +22,7 @@ public class TextAnalyzer {
         int totalDocs = ayahs.size();
         int docsWithWord = 0;
         
-        for (Ayah ayah : ayahs) {
+        for (Ayat ayah : ayahs) {
             if (ayah.getTextArabic().toLowerCase().contains(targetWord) ||
                 ayah.getTextTranslation().toLowerCase().contains(targetWord)) {
                 docsWithWord++;
@@ -32,7 +32,7 @@ public class TextAnalyzer {
         double idf = Math.log((double) totalDocs / (docsWithWord + 1));
         
         // Calculate TF-IDF for each ayah
-        for (Ayah ayah : ayahs) {
+        for (Ayat ayah : ayahs) {
             String text = (ayah.getTextArabic() + " " + ayah.getTextTranslation()).toLowerCase();
             int wordCount = countOccurrences(text, targetWord);
             String[] words = text.split("\\s+");
@@ -40,7 +40,7 @@ public class TextAnalyzer {
             double tfidf = tf * idf;
             
             if (tfidf > 0) {
-                String key = ayah.getSurahName() + ":" + ayah.getAyahNumber();
+                String key = ayah.getSurahName() + ":" + ayah.getAyatNumber();
                 tfidfScores.put(key, tfidf);
             }
         }
@@ -51,10 +51,10 @@ public class TextAnalyzer {
     /**
      * Generate N-grams from text
      */
-    public static Map<String, Integer> generateNGrams(List<Ayah> ayahs, int n) {
+    public static Map<String, Integer> generateNGrams(List<Ayat> ayahs, int n) {
         Map<String, Integer> ngramCounts = new HashMap<>();
         
-        for (Ayah ayah : ayahs) {
+        for (Ayat ayah : ayahs) {
             String text = ayah.getTextTranslation().toLowerCase();
             String[] words = text.split("\\s+");
             
@@ -86,7 +86,7 @@ public class TextAnalyzer {
      * Analyze word co-occurrence within a window
      */
     public static Map<String, Map<String, Integer>> analyzeCoOccurrence(
-            List<Ayah> ayahs, String[] targetWords, int windowSize) {
+            List<Ayat> ayahs, String[] targetWords, int windowSize) {
         
         Map<String, Map<String, Integer>> coOccurrence = new HashMap<>();
         
@@ -94,7 +94,7 @@ public class TextAnalyzer {
             coOccurrence.put(word.toLowerCase(), new HashMap<>());
         }
         
-        for (Ayah ayah : ayahs) {
+        for (Ayat ayah : ayahs) {
             String text = ayah.getTextTranslation().toLowerCase();
             String[] words = text.split("\\s+");
             
@@ -125,11 +125,11 @@ public class TextAnalyzer {
     /**
      * Calculate lexical diversity (Type-Token Ratio)
      */
-    public static double calculateLexicalDiversity(List<Ayah> ayahs) {
+    public static double calculateLexicalDiversity(List<Ayat> ayahs) {
         Set<String> uniqueWords = new HashSet<>();
         int totalWords = 0;
         
-        for (Ayah ayah : ayahs) {
+        for (Ayat ayah : ayahs) {
             String text = ayah.getTextTranslation().toLowerCase();
             String[] words = text.split("\\s+");
             totalWords += words.length;
@@ -148,7 +148,7 @@ public class TextAnalyzer {
     /**
      * Calculate average ayah length statistics
      */
-    public static Map<String, Double> calculateLengthStatistics(List<Ayah> ayahs) {
+    public static Map<String, Double> calculateLengthStatistics(List<Ayat> ayahs) {
         Map<String, Double> stats = new HashMap<>();
         
         int[] lengths = ayahs.stream()
@@ -173,11 +173,11 @@ public class TextAnalyzer {
     /**
      * Find similar ayahs using Jaccard similarity
      */
-    public static List<SimilarityResult> findSimilarAyahs(Ayah target, List<Ayah> candidates, double threshold) {
+    public static List<SimilarityResult> findSimilarAyats(Ayat target, List<Ayat> candidates, double threshold) {
         List<SimilarityResult> results = new ArrayList<>();
         Set<String> targetWords = getWordSet(target.getTextTranslation());
         
-        for (Ayah candidate : candidates) {
+        for (Ayat candidate : candidates) {
             if (candidate.equals(target)) continue;
             
             Set<String> candidateWords = getWordSet(candidate.getTextTranslation());
@@ -223,10 +223,10 @@ public class TextAnalyzer {
      * Result class for similarity analysis
      */
     public static class SimilarityResult {
-        public Ayah ayah;
+        public Ayat ayah;
         public double similarity;
         
-        public SimilarityResult(Ayah ayah, double similarity) {
+        public SimilarityResult(Ayat ayah, double similarity) {
             this.ayah = ayah;
             this.similarity = similarity;
         }

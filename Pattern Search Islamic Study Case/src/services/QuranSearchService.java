@@ -3,7 +3,7 @@ package services;
 import algorithms.BoyerMooreAlgorithm;
 import algorithms.KMPAlgorithm;
 import algorithms.RabinKarpAlgorithm;
-import models.Ayah;
+import models.Ayat;
 import models.Surah;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,13 +34,13 @@ public class QuranSearchService {
      */
     public SearchResult searchWithKMP(String keyword) {
         long startTime = System.nanoTime();
-        List<Ayah> results = new ArrayList<>();
+        List<Ayat> results = new ArrayList<>();
         int totalOccurrences = 0;
         
         String lowerKeyword = keyword.toLowerCase();
         
         for (Surah surah : quranData) {
-            for (Ayah ayah : surah.getAyahs()) {
+            for (Ayat ayah : surah.getAyats()) {
                 String text = (ayah.getTransliteration() + " " + ayah.getTranslation()).toLowerCase();
                 List<Integer> positions = KMPAlgorithm.search(text, lowerKeyword);
                 
@@ -62,13 +62,13 @@ public class QuranSearchService {
      */
     public SearchResult searchWithRabinKarp(String keyword) {
         long startTime = System.nanoTime();
-        List<Ayah> results = new ArrayList<>();
+        List<Ayat> results = new ArrayList<>();
         int totalOccurrences = 0;
         
         String lowerKeyword = keyword.toLowerCase();
         
         for (Surah surah : quranData) {
-            for (Ayah ayah : surah.getAyahs()) {
+            for (Ayat ayah : surah.getAyats()) {
                 String text = (ayah.getTransliteration() + " " + ayah.getTranslation()).toLowerCase();
                 List<Integer> positions = RabinKarpAlgorithm.search(text, lowerKeyword);
                 
@@ -90,13 +90,13 @@ public class QuranSearchService {
      */
     public SearchResult searchWithBoyerMoore(String keyword) {
         long startTime = System.nanoTime();
-        List<Ayah> results = new ArrayList<>();
+        List<Ayat> results = new ArrayList<>();
         int totalOccurrences = 0;
         
         String lowerKeyword = keyword.toLowerCase();
         
         for (Surah surah : quranData) {
-            for (Ayah ayah : surah.getAyahs()) {
+            for (Ayat ayah : surah.getAyats()) {
                 String text = (ayah.getTransliteration() + " " + ayah.getTranslation()).toLowerCase();
                 List<Integer> positions = BoyerMooreAlgorithm.search(text, lowerKeyword);
                 
@@ -129,15 +129,15 @@ public class QuranSearchService {
      */
     public ThemeSearchResult searchTheme(String themeName, String[] keywords) {
         long startTime = System.nanoTime();
-        Map<String, List<Ayah>> keywordResults = new HashMap<>();
-        List<Ayah> allResults = new ArrayList<>();
+        Map<String, List<Ayat>> keywordResults = new HashMap<>();
+        List<Ayat> allResults = new ArrayList<>();
         
         for (String keyword : keywords) {
-            List<Ayah> results = new ArrayList<>();
+            List<Ayat> results = new ArrayList<>();
             String lowerKeyword = keyword.toLowerCase();
             
             for (Surah surah : quranData) {
-                for (Ayah ayah : surah.getAyahs()) {
+                for (Ayat ayah : surah.getAyats()) {
                     String text = (ayah.getTransliteration() + " " + ayah.getTranslation()).toLowerCase();
                     
                     if (RabinKarpAlgorithm.contains(text, lowerKeyword)) {
@@ -169,7 +169,7 @@ public class QuranSearchService {
             String lowerWord = word.toLowerCase();
             
             for (Surah surah : quranData) {
-                for (Ayah ayah : surah.getAyahs()) {
+                for (Ayat ayah : surah.getAyats()) {
                     String text = (ayah.getTransliteration() + " " + ayah.getTranslation()).toLowerCase();
                     count += KMPAlgorithm.count(text, lowerWord);
                 }
@@ -187,15 +187,15 @@ public class QuranSearchService {
     public static class SearchResult {
         public String algorithmName;
         public String keyword;
-        public List<Ayah> matchedAyahs;
+        public List<Ayat> matchedAyats;
         public int totalOccurrences;
         public double executionTimeMs;
         
-        public SearchResult(String algorithmName, String keyword, List<Ayah> matchedAyahs, 
+        public SearchResult(String algorithmName, String keyword, List<Ayat> matchedAyats, 
                           int totalOccurrences, double executionTimeMs) {
             this.algorithmName = algorithmName;
             this.keyword = keyword;
-            this.matchedAyahs = matchedAyahs;
+            this.matchedAyats = matchedAyats;
             this.totalOccurrences = totalOccurrences;
             this.executionTimeMs = executionTimeMs;
         }
@@ -204,7 +204,7 @@ public class QuranSearchService {
             System.out.println("╔════════════════════════════════════════════════════════════╗");
             System.out.println("║ Algoritma: " + algorithmName);
             System.out.println("║ Keyword: \"" + keyword + "\"");
-            System.out.println("║ Ayat ditemukan: " + matchedAyahs.size());
+            System.out.println("║ Ayat ditemukan: " + matchedAyats.size());
             System.out.println("║ Total kemunculan: " + totalOccurrences);
             System.out.println(String.format("║ Waktu eksekusi: %.4f ms", executionTimeMs));
             System.out.println("╚════════════════════════════════════════════════════════════╝");
@@ -213,7 +213,7 @@ public class QuranSearchService {
         public void printDetails() {
             printSummary();
             System.out.println("\n📖 Ayat-ayat yang ditemukan:\n");
-            for (Ayah ayah : matchedAyahs) {
+            for (Ayat ayah : matchedAyats) {
                 System.out.println("─────────────────────────────────────────────────────────────");
                 System.out.println(ayah);
                 System.out.println();
@@ -227,17 +227,17 @@ public class QuranSearchService {
     public static class ThemeSearchResult {
         public String themeName;
         public String[] keywords;
-        public Map<String, List<Ayah>> keywordResults;
-        public List<Ayah> allMatchedAyahs;
+        public Map<String, List<Ayat>> keywordResults;
+        public List<Ayat> allMatchedAyats;
         public double executionTimeMs;
         
         public ThemeSearchResult(String themeName, String[] keywords, 
-                                Map<String, List<Ayah>> keywordResults,
-                                List<Ayah> allMatchedAyahs, double executionTimeMs) {
+                                Map<String, List<Ayat>> keywordResults,
+                                List<Ayat> allMatchedAyats, double executionTimeMs) {
             this.themeName = themeName;
             this.keywords = keywords;
             this.keywordResults = keywordResults;
-            this.allMatchedAyahs = allMatchedAyahs;
+            this.allMatchedAyats = allMatchedAyats;
             this.executionTimeMs = executionTimeMs;
         }
         
@@ -245,13 +245,13 @@ public class QuranSearchService {
             System.out.println("╔════════════════════════════════════════════════════════════╗");
             System.out.println("║ Pencarian Tema: " + themeName);
             System.out.println("║ Keywords: " + String.join(", ", keywords));
-            System.out.println("║ Total ayat ditemukan: " + allMatchedAyahs.size());
+            System.out.println("║ Total ayat ditemukan: " + allMatchedAyats.size());
             System.out.println(String.format("║ Waktu eksekusi: %.4f ms", executionTimeMs));
             System.out.println("╚════════════════════════════════════════════════════════════╝");
             
             System.out.println("\n📊 Detail per keyword:");
             for (String keyword : keywords) {
-                List<Ayah> ayahs = keywordResults.get(keyword);
+                List<Ayat> ayahs = keywordResults.get(keyword);
                 System.out.println(String.format("  - %s: %d ayat", keyword, ayahs.size()));
             }
         }

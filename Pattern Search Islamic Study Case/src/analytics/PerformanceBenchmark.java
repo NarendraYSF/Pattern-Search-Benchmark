@@ -1,7 +1,7 @@
 package analytics;
 
 import algorithms.*;
-import models.Ayah;
+import models.Ayat;
 import java.util.*;
 
 /**

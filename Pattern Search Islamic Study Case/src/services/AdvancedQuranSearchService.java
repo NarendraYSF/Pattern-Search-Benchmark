@@ -24,7 +24,7 @@ public class AdvancedQuranSearchService extends QuranSearchService {
         // Build combined text for suffix array
         StringBuilder sb = new StringBuilder();
         for (Surah surah : super.getQuranData()) {
-            for (Ayah ayah : surah.getAyahs()) {
+            for (Ayat ayah : surah.getAyats()) {
                 sb.append(ayah.getTextTranslation()).append(" ");
             }
         }
@@ -40,7 +40,7 @@ public class AdvancedQuranSearchService extends QuranSearchService {
         ahoCorasick = new AhoCorasickAlgorithm();
         ahoCorasick.buildTrie(patterns);
         
-        Map<String, List<Ayah>> patternMatches = new HashMap<>();
+        Map<String, List<Ayat>> patternMatches = new HashMap<>();
         Map<String, Integer> patternCounts = new HashMap<>();
         
         for (String pattern : patterns) {
@@ -49,7 +49,7 @@ public class AdvancedQuranSearchService extends QuranSearchService {
         }
         
         for (Surah surah : super.getQuranData()) {
-            for (Ayah ayah : surah.getAyahs()) {
+            for (Ayat ayah : surah.getAyats()) {
                 String text = ayah.getTextTranslation();
                 List<AhoCorasickAlgorithm.PatternMatch> matches = ahoCorasick.search(text);
                 
@@ -75,11 +75,11 @@ public class AdvancedQuranSearchService extends QuranSearchService {
     public PhraseSearchResult searchPhrase(String phrase) {
         long startTime = System.nanoTime();
         
-        List<Ayah> matches = new ArrayList<>();
+        List<Ayat> matches = new ArrayList<>();
         String phraseLower = phrase.toLowerCase();
         
         for (Surah surah : super.getQuranData()) {
-            for (Ayah ayah : surah.getAyahs()) {
+            for (Ayat ayah : surah.getAyats()) {
                 if (ayah.getTextTranslation().toLowerCase().contains(phraseLower)) {
                     matches.add(ayah);
                 }
@@ -99,7 +99,7 @@ public class AdvancedQuranSearchService extends QuranSearchService {
         List<ProximityMatch> matches = new ArrayList<>();
         
         for (Surah surah : super.getQuranData()) {
-            for (Ayah ayah : surah.getAyahs()) {
+            for (Ayat ayah : surah.getAyats()) {
                 String text = ayah.getTextTranslation().toLowerCase();
                 String[] words = text.split("\\s+");
                 
@@ -125,23 +125,23 @@ public class AdvancedQuranSearchService extends QuranSearchService {
      * Advanced text analytics
      */
     public AnalyticsReport generateAnalyticsReport(String targetWord) {
-        List<Ayah> allAyahs = new ArrayList<>();
+        List<Ayat> allAyats = new ArrayList<>();
         for (Surah surah : super.getQuranData()) {
-            allAyahs.addAll(surah.getAyahs());
+            allAyats.addAll(surah.getAyats());
         }
         
         AnalyticsReport report = new AnalyticsReport(targetWord);
         
         // TF-IDF scores
-        report.tfidfScores = TextAnalyzer.calculateTFIDF(allAyahs, targetWord);
+        report.tfidfScores = TextAnalyzer.calculateTFIDF(allAyats, targetWord);
         
         // Co-occurrence analysis
         report.coOccurrence = TextAnalyzer.analyzeCoOccurrence(
-            allAyahs, new String[]{targetWord}, 5);
+            allAyats, new String[]{targetWord}, 5);
         
         // Statistical analysis
-        report.lengthStats = TextAnalyzer.calculateLengthStatistics(allAyahs);
-        report.lexicalDiversity = TextAnalyzer.calculateLexicalDiversity(allAyahs);
+        report.lengthStats = TextAnalyzer.calculateLengthStatistics(allAyats);
+        report.lexicalDiversity = TextAnalyzer.calculateLexicalDiversity(allAyats);
         
         return report;
     }
@@ -150,12 +150,12 @@ public class AdvancedQuranSearchService extends QuranSearchService {
      * Generate N-gram analysis
      */
     public NGramReport generateNGramReport(int n, int topK) {
-        List<Ayah> allAyahs = new ArrayList<>();
+        List<Ayat> allAyats = new ArrayList<>();
         for (Surah surah : super.getQuranData()) {
-            allAyahs.addAll(surah.getAyahs());
+            allAyats.addAll(surah.getAyats());
         }
         
-        Map<String, Integer> ngrams = TextAnalyzer.generateNGrams(allAyahs, n);
+        Map<String, Integer> ngrams = TextAnalyzer.generateNGrams(allAyats, n);
         List<Map.Entry<String, Integer>> topNGrams = TextAnalyzer.getTopNGrams(ngrams, topK);
         
         return new NGramReport(n, topNGrams);
@@ -164,7 +164,7 @@ public class AdvancedQuranSearchService extends QuranSearchService {
     /**
      * Export search results to file
      */
-    public void exportResults(String filename, List<Ayah> ayahs) throws IOException {
+    public void exportResults(String filename, List<Ayat> ayahs) throws IOException {
         try (PrintWriter writer = new PrintWriter(new FileWriter(filename))) {
             writer.println("=".repeat(80));
             writer.println("QURAN SEARCH RESULTS EXPORT");
@@ -173,11 +173,11 @@ public class AdvancedQuranSearchService extends QuranSearchService {
             writer.println();
             
             for (int i = 0; i < ayahs.size(); i++) {
-                Ayah ayah = ayahs.get(i);
+                Ayat ayah = ayahs.get(i);
                 writer.println("Result #" + (i + 1));
                 writer.println("-".repeat(80));
                 writer.println("Surah: " + ayah.getSurahName() + " (" + ayah.getSurahNumber() + ")");
-                writer.println("Ayah: " + ayah.getAyahNumber());
+                writer.println("Ayat: " + ayah.getAyatNumber());
                 writer.println();
                 writer.println("Arabic: " + ayah.getTextArabic());
                 writer.println("Translation: " + ayah.getTextTranslation());
@@ -194,11 +194,11 @@ public class AdvancedQuranSearchService extends QuranSearchService {
     
     public static class MultiPatternSearchResult {
         public String[] patterns;
-        public Map<String, List<Ayah>> patternMatches;
+        public Map<String, List<Ayat>> patternMatches;
         public Map<String, Integer> patternCounts;
         public double executionTimeMs;
         
-        public MultiPatternSearchResult(String[] patterns, Map<String, List<Ayah>> patternMatches,
+        public MultiPatternSearchResult(String[] patterns, Map<String, List<Ayat>> patternMatches,
                                        Map<String, Integer> patternCounts, double executionTimeMs) {
             this.patterns = patterns;
             this.patternMatches = patternMatches;
@@ -227,10 +227,10 @@ public class AdvancedQuranSearchService extends QuranSearchService {
     
     public static class PhraseSearchResult {
         public String phrase;
-        public List<Ayah> matches;
+        public List<Ayat> matches;
         public double executionTimeMs;
         
-        public PhraseSearchResult(String phrase, List<Ayah> matches, double executionTimeMs) {
+        public PhraseSearchResult(String phrase, List<Ayat> matches, double executionTimeMs) {
             this.phrase = phrase;
             this.matches = matches;
             this.executionTimeMs = executionTimeMs;
@@ -248,12 +248,12 @@ public class AdvancedQuranSearchService extends QuranSearchService {
     }
     
     public static class ProximityMatch {
-        public Ayah ayah;
+        public Ayat ayah;
         public String word1;
         public String word2;
         public int distance;
         
-        public ProximityMatch(Ayah ayah, String word1, String word2, int distance) {
+        public ProximityMatch(Ayat ayah, String word1, String word2, int distance) {
             this.ayah = ayah;
             this.word1 = word1;
             this.word2 = word2;
@@ -314,7 +314,7 @@ public class AdvancedQuranSearchService extends QuranSearchService {
             System.out.println("\n📈 Text Statistics:");
             System.out.println("─".repeat(60));
             System.out.printf("   Lexical Diversity: %.4f%n", lexicalDiversity);
-            System.out.printf("   Avg Ayah Length: %.2f words%n", lengthStats.get("mean"));
+            System.out.printf("   Avg Ayat Length: %.2f words%n", lengthStats.get("mean"));
             System.out.printf("   Std Deviation: %.2f%n", lengthStats.get("stdDev"));
         }
     }

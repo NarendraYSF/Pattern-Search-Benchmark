@@ -9,7 +9,7 @@ import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
-import models.Ayah;
+import models.Ayat;
 import models.Surah;
 import services.QuranSearchService;
 import services.QuranSearchService.SearchResult;
@@ -219,7 +219,7 @@ public class QuranSearchGUI extends Application {
                 output.append(String.format("🔹 ALGORITHM: %s\n", result.algorithmName));
                 output.append(String.format("   Matches Found: %d\n", result.totalOccurrences));
                 output.append(String.format("   Execution Time: %.4f ms\n", result.executionTimeMs));
-                output.append(String.format("   Unique Ayahs: %d\n\n", result.matchedAyahs.size()));
+                output.append(String.format("   Unique Ayats: %d\n\n", result.matchedAyats.size()));
                 
                 if (result.executionTimeMs < fastest.executionTimeMs) {
                     fastest = result;
@@ -298,20 +298,20 @@ public class QuranSearchGUI extends Application {
             
             // Calculate total matches from all keywords
             int totalMatches = 0;
-            for (List<Ayah> ayahList : result.keywordResults.values()) {
+            for (List<Ayat> ayahList : result.keywordResults.values()) {
                 totalMatches += ayahList.size();
             }
             
             output.append(String.format("📊 Total matches: %d\n", totalMatches));
-            output.append(String.format("📖 Ayahs found: %d\n\n", result.allMatchedAyahs.size()));
+            output.append(String.format("📖 Ayats found: %d\n\n", result.allMatchedAyats.size()));
             
             output.append("═══════════════════════════════════════════════════════════\n");
             output.append("                    AYAHS FOUND\n");
             output.append("═══════════════════════════════════════════════════════════\n\n");
             
-            for (Ayah ayah : result.allMatchedAyahs) {
+            for (Ayat ayah : result.allMatchedAyats) {
                 output.append("───────────────────────────────────────────────────────────\n");
-                output.append(String.format("QS %d:%d\n", ayah.getSurahNumber(), ayah.getAyahNumber()));
+                output.append(String.format("QS %d:%d\n", ayah.getSurahNumber(), ayah.getAyatNumber()));
                 output.append(ayah.getArabicText()).append("\n");
                 output.append(ayah.getTransliteration()).append("\n");
                 output.append("Translation: ").append(ayah.getTranslation()).append("\n\n");
@@ -390,7 +390,7 @@ public class QuranSearchGUI extends Application {
         }
         surahListView.setPrefHeight(200);
         
-        // Ayah display
+        // Ayat display
         TextArea ayahDisplayArea = new TextArea();
         ayahDisplayArea.setEditable(false);
         ayahDisplayArea.setWrapText(true);
@@ -406,13 +406,13 @@ public class QuranSearchGUI extends Application {
                 output.append("═══════════════════════════════════════════════════════════\n");
                 output.append(String.format("        %s (%s)\n", surah.getNameArabic(), surah.getNameEnglish()));
                 output.append(String.format("        %s - %s\n", surah.getMeaning(), surah.getRevelationType()));
-                output.append(String.format("        Total Ayahs: %d (Loaded: %d)\n", 
-                    surah.getNumberOfAyahs(), surah.getAyahs().size()));
+                output.append(String.format("        Total Ayats: %d (Loaded: %d)\n", 
+                    surah.getNumberOfAyats(), surah.getAyats().size()));
                 output.append("═══════════════════════════════════════════════════════════\n\n");
                 
-                for (Ayah ayah : surah.getAyahs()) {
+                for (Ayat ayah : surah.getAyats()) {
                     output.append("───────────────────────────────────────────────────────────\n");
-                    output.append(String.format("Ayah %d:\n", ayah.getAyahNumber()));
+                    output.append(String.format("Ayat %d:\n", ayah.getAyatNumber()));
                     output.append(ayah.getArabicText()).append("\n");
                     output.append(ayah.getTransliteration()).append("\n");
                     output.append("Translation: ").append(ayah.getTranslation()).append("\n\n");
@@ -435,8 +435,8 @@ public class QuranSearchGUI extends Application {
         statusLabel = new Label("Ready");
         statusLabel.getStyleClass().add("status-label");
         
-        statsLabel = new Label(String.format("Loaded: %d Surahs | Total Ayahs in Dataset: %d", 
-            quranData.size(), getTotalAyahs()));
+        statsLabel = new Label(String.format("Loaded: %d Surahs | Total Ayats in Dataset: %d", 
+            quranData.size(), getTotalAyats()));
         statsLabel.getStyleClass().add("stats-label");
         
         Region spacer = new Region();
@@ -485,19 +485,19 @@ public class QuranSearchGUI extends Application {
         output.append(String.format("🔍 Algorithm: %s\n", result.algorithmName));
         output.append(String.format("📝 Keyword: \"%s\"\n", keyword));
         output.append(String.format("✅ Total Matches: %d\n", result.totalOccurrences));
-        output.append(String.format("📖 Unique Ayahs: %d\n", result.matchedAyahs.size()));
+        output.append(String.format("📖 Unique Ayats: %d\n", result.matchedAyats.size()));
         output.append(String.format("⏱️  Execution Time: %.4f ms\n\n", result.executionTimeMs));
         
-        if (result.matchedAyahs.isEmpty()) {
+        if (result.matchedAyats.isEmpty()) {
             output.append("No matches found.\n");
         } else {
             output.append("═══════════════════════════════════════════════════════════\n");
             output.append("                    MATCHED AYAHS\n");
             output.append("═══════════════════════════════════════════════════════════\n\n");
             
-            for (Ayah ayah : result.matchedAyahs) {
+            for (Ayat ayah : result.matchedAyats) {
                 output.append("───────────────────────────────────────────────────────────\n");
-                output.append(String.format("QS %d:%d\n", ayah.getSurahNumber(), ayah.getAyahNumber()));
+                output.append(String.format("QS %d:%d\n", ayah.getSurahNumber(), ayah.getAyatNumber()));
                 output.append(ayah.getArabicText()).append("\n");
                 output.append(ayah.getTransliteration()).append("\n");
                 output.append("Translation: ").append(ayah.getTranslation()).append("\n\n");
@@ -530,10 +530,10 @@ public class QuranSearchGUI extends Application {
         }
     }
     
-    private int getTotalAyahs() {
+    private int getTotalAyats() {
         int total = 0;
         for (Surah surah : quranData) {
-            total += surah.getAyahs().size();
+            total += surah.getAyats().size();
         }
         return total;
     }
