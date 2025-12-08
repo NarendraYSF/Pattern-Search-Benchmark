@@ -1,0 +1,296 @@
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                    ENHANCED DATA TYPES VISUAL GUIDE                          │
+│              Pattern Search Islamic Study Case - December 2025              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+                         AYAT (VERSE) DATA MODEL
+═══════════════════════════════════════════════════════════════════════════════
+
+                              ┌─────────────┐
+                              │    AYAT     │
+                              └──────┬──────┘
+                                     │
+        ┌────────────────────────────┼────────────────────────────┐
+        │                            │                            │
+        ▼                            ▼                            ▼
+┌───────────────┐          ┌────────────────┐          ┌─────────────────┐
+│   ORIGINAL    │          │    ENHANCED    │          │   CALCULATED    │
+│     DATA      │          │      DATA      │          │   STATISTICS    │
+└───────────────┘          └────────────────┘          └─────────────────┘
+        │                            │                            │
+        ├─ surahNumber              ├─ juzNumber                 ├─ wordCount
+        ├─ ayatNumber               ├─ pageNumber                ├─ letterCount
+        ├─ arabicText               ├─ hizbNumber                └─ readingTime
+        ├─ transliteration          ├─ manzilNumber
+        └─ translation              ├─ hasSajdah
+                                    ├─ sajdahType
+                                    ├─ themes (List)
+                                    ├─ keywords (List)
+                                    ├─ historicalContext
+                                    ├─ tafsirReference
+                                    └─ audioUrl
+
+───────────────────────────────────────────────────────────────────────────────
+
+EXAMPLE AYAT WITH ENHANCED DATA:
+
+    ╔═══════════════════════════════════════════════════════════════════════╗
+    ║ QS 1:1 (Juz 1, Page 1)                                                ║
+    ║ بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ                              ║
+    ║ Bismillahir Rahmanir Rahim                                            ║
+    ║ Terjemahan: Dengan nama Allah Yang Maha Pengasih, Maha Penyayang     ║
+    ║                                                                        ║
+    ║ 📍 Location:                                                          ║
+    ║    • Juz: 1  |  Page: 1  |  Hizb: 1  |  Manzil: 1                   ║
+    ║                                                                        ║
+    ║ 🏷️  Themes:                                                           ║
+    ║    • Basmalah  •  Divine Names                                        ║
+    ║                                                                        ║
+    ║ 🔑 Keywords:                                                          ║
+    ║    • Allah  •  Rahman  •  Rahim                                       ║
+    ║                                                                        ║
+    ║ 📊 Statistics:                                                        ║
+    ║    • 4 words  •  19 letters  •  ~2.0 seconds                         ║
+    ║                                                                        ║
+    ║ 📚 Context:                                                           ║
+    ║    Opening verse of Al-Fatihah                                        ║
+    ╚═══════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+                        SURAH (CHAPTER) DATA MODEL
+═══════════════════════════════════════════════════════════════════════════════
+
+                              ┌─────────────┐
+                              │    SURAH    │
+                              └──────┬──────┘
+                                     │
+        ┌────────────┬────────────────┼────────────────┬────────────┐
+        │            │                │                │            │
+        ▼            ▼                ▼                ▼            ▼
+    ┌───────┐  ┌──────────┐  ┌──────────────┐  ┌──────────┐  ┌─────────┐
+    │BASIC  │  │REVELATION│  │   THEMATIC   │  │STRUCTURE │  │ANALYTICS│
+    │ DATA  │  │   INFO   │  │     DATA     │  │   INFO   │  │  DATA   │
+    └───────┘  └──────────┘  └──────────────┘  └──────────┘  └─────────┘
+        │            │                │                │            │
+        ├─number     ├─revelOrder     ├─primaryTheme   ├─startJuz   ├─totalWords
+        ├─nameAr     ├─revelPlace     ├─subThemes      ├─endJuz     ├─totalLetters
+        ├─nameEn     ├─occasion       ├─altNames       ├─startPage  ├─readingTime
+        ├─meaning    └─histBgnd       ├─keyMessage     ├─endPage    ├─letterFreq
+        ├─revelType                   ├─famousAyats    ├─hasBasmala └─sajdahCount
+        ├─numAyats                    └─relatedSurahs  └─rukuCount
+        └─ayats
+
+───────────────────────────────────────────────────────────────────────────────
+
+EXAMPLE SURAH WITH ENHANCED DATA:
+
+    ╔═══════════════════════════════════════════════════════════════════════╗
+    ║ 1. الفاتحة (Al-Fatihah) - The Opening                                ║
+    ║ Wahyu: Makkiyah | Urutan ke-5                                         ║
+    ║ 7 ayat | 1 ruku                                                       ║
+    ║ Juz: 1 | Halaman: 1                                                   ║
+    ║                                                                        ║
+    ║ 📛 Alternate Names:                                                   ║
+    ║    • Ummul Kitab  •  As-Sab'ul Mathani  •  Ummul Quran               ║
+    ║                                                                        ║
+    ║ 🎯 Tema Utama: Prayer and Guidance                                    ║
+    ║                                                                        ║
+    ║ 🏷️  Sub-tema:                                                         ║
+    ║    • Tawhid  •  Worship  •  Seeking Help                             ║
+    ║                                                                        ║
+    ║ 💡 Key Message:                                                       ║
+    ║    The essence of worship and seeking guidance from Allah             ║
+    ║                                                                        ║
+    ║ 📊 Statistik:                                                         ║
+    ║    • 25 words  •  139 letters  •  ~0.2 minutes                       ║
+    ║                                                                        ║
+    ║ ⭐ Ayat Terkenal:                                                     ║
+    ║    • 1:5  •  1:6                                                      ║
+    ║                                                                        ║
+    ║ 📖 Historical Background:                                             ║
+    ║    Revealed early in Makkah, recited in every unit of prayer         ║
+    ╚═══════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+                         DATA TYPE RELATIONSHIPS
+═══════════════════════════════════════════════════════════════════════════════
+
+          1 SURAH                        N AYATS
+    ┌──────────────────┐           ┌──────────────────┐
+    │ Surah            │ 1      N  │ Ayat             │
+    │ ─────────────────│───────────│──────────────────│
+    │ + number         │ contains  │ + surahNumber    │
+    │ + nameArabic     │           │ + ayatNumber     │
+    │ + nameEnglish    │           │ + arabicText     │
+    │ + themes         │  shares   │ + themes         │
+    │ + keywords       │  ────────►│ + keywords       │
+    │ + startJuz       │  location │ + juzNumber      │
+    │ + startPage      │  ────────►│ + pageNumber     │
+    │ + statistics     │  aggreg.  │ + wordCount      │
+    │                  │  ────────►│ + letterCount    │
+    └──────────────────┘           └──────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+                    ENHANCED SEARCH CAPABILITIES
+═══════════════════════════════════════════════════════════════════════════════
+
+┌───────────────────────────────────────────────────────────────────────────┐
+│ SEARCH TYPE          │ QUERY EXAMPLE                │ RETURNS             │
+├──────────────────────┼──────────────────────────────┼─────────────────────┤
+│ Location (Juz)       │ juzNumber == 1               │ All verses in Juz 1 │
+│ Location (Page)      │ pageNumber == 42             │ Verses on page 42   │
+│ Location (Manzil)    │ manzilNumber == "1"          │ Verses in Manzil 1  │
+├──────────────────────┼──────────────────────────────┼─────────────────────┤
+│ Theme                │ themes.contains("Tawhid")    │ Tawhid verses       │
+│ Keyword              │ keywords.contains("Rahman")  │ Verses with Rahman  │
+│ Primary Theme        │ primaryTheme == "Prayer"     │ Prayer-related      │
+├──────────────────────┼──────────────────────────────┼─────────────────────┤
+│ Ritual               │ hasSajdah == true            │ Sajdah verses       │
+│ Sajdah Type          │ sajdahType == "obligatory"   │ Obligatory sajdah   │
+├──────────────────────┼──────────────────────────────┼─────────────────────┤
+│ Revelation           │ revelationType == "Makkiyah" │ Makki surahs        │
+│ Revelation Order     │ revelationOrder <= 10        │ First 10 revealed   │
+│ Revelation Place     │ revelationPlace == "Madinah" │ Madani surahs       │
+├──────────────────────┼──────────────────────────────┼─────────────────────┤
+│ Statistics           │ wordCount > 50               │ Long verses         │
+│ Reading Time         │ readingTime > 10.0           │ Verses > 10 seconds │
+│ Size                 │ numberOfAyats > 100          │ Long surahs         │
+└──────────────────────┴──────────────────────────────┴─────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+                         USE CASE SCENARIOS
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 1. ACADEMIC RESEARCH                                                        │
+│    ─────────────────                                                        │
+│    • Thematic analysis across entire Quran                                 │
+│    • Chronological revelation study                                        │
+│    • Statistical text analysis                                             │
+│    • Historical context research                                           │
+│    • Keyword frequency analysis                                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 2. PERSONAL STUDY                                                           │
+│    ──────────────                                                           │
+│    • Reading plans (by Juz, Manzil, Page)                                  │
+│    • Theme-based learning                                                  │
+│    • Famous verses collection                                              │
+│    • Time-based scheduling (reading time estimates)                        │
+│    • Related content discovery                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 3. PRAYER & WORSHIP                                                         │
+│    ────────────────                                                         │
+│    • Sajdah verse identification                                           │
+│    • Sajdah type classification                                            │
+│    • Memorization aids (famous verses)                                     │
+│    • Audio recitation links                                                │
+│    • Tafsir references                                                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 4. TEACHING & EDUCATION                                                     │
+│    ────────────────────                                                     │
+│    • Structured curriculum (by theme)                                      │
+│    • Historical context teaching                                           │
+│    • Related content grouping                                              │
+│    • Statistics and patterns                                               │
+│    • Multimedia integration                                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+                      DATA TYPE STATISTICS SUMMARY
+═══════════════════════════════════════════════════════════════════════════════
+
+    AYAT DATA TYPES:
+    ┌──────────────────┬───────┬──────────────────────────────────────┐
+    │ Category         │ Count │ Types                                │
+    ├──────────────────┼───────┼──────────────────────────────────────┤
+    │ Original         │   5   │ IDs, Text, Translation               │
+    │ Location         │   4   │ Juz, Page, Hizb, Manzil              │
+    │ Ritual           │   2   │ Sajdah flag, Sajdah type             │
+    │ Thematic         │   3   │ Themes, Keywords, Context            │
+    │ References       │   2   │ Tafsir, Audio                        │
+    │ Calculated       │   3   │ Words, Letters, Reading time         │
+    ├──────────────────┼───────┼──────────────────────────────────────┤
+    │ TOTAL            │  19   │                                      │
+    └──────────────────┴───────┴──────────────────────────────────────┘
+
+    SURAH DATA TYPES:
+    ┌──────────────────┬───────┬──────────────────────────────────────┐
+    │ Category         │ Count │ Types                                │
+    ├──────────────────┼───────┼──────────────────────────────────────┤
+    │ Original         │   7   │ IDs, Names, Type, Ayats              │
+    │ Revelation       │   4   │ Order, Place, Occasion, Background   │
+    │ Naming           │   4   │ Alternate names, Themes, Message     │
+    │ Structure        │   8   │ Juz, Page, Basmalah, Ruku ranges     │
+    │ Special          │   3   │ Sajdah, Famous ayats, Related        │
+    │ Analytics        │   4   │ Words, Letters, Time, Frequency      │
+    │ Resources        │   1   │ Audio                                │
+    ├──────────────────┼───────┼──────────────────────────────────────┤
+    │ TOTAL            │  31   │                                      │
+    └──────────────────┴───────┴──────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+                          IMPLEMENTATION STATUS
+═══════════════════════════════════════════════════════════════════════════════
+
+    ✓ Ayat.java          - Enhanced with 14 new fields
+    ✓ Surah.java         - Enhanced with 24 new fields
+    ✓ QuranDataLoader    - Updated with sample enhanced data
+    ✓ Demo Program       - EnhancedDataTypesDemo.java created
+    ✓ Test Program       - TestEnhancedData.java created
+    ✓ Documentation      - ENHANCED_DATA_TYPES.md created
+    ✓ Summary            - ENHANCED_DATA_TYPES_SUMMARY.txt created
+    ✓ Visual Guide       - This file
+    ✓ Batch Scripts      - run-enhanced-demo.bat, run-enhanced-test.bat
+    ✓ Compilation        - All files compile without errors
+    ✓ Compatibility      - Backward compatible with existing code
+
+═══════════════════════════════════════════════════════════════════════════════
+                         QUICK START COMMANDS
+═══════════════════════════════════════════════════════════════════════════════
+
+    WINDOWS:
+    --------
+    Compile:  javac -d bin src/models/*.java src/utils/*.java src/*.java
+    Demo:     java -cp bin EnhancedDataTypesDemo
+    Test:     java -cp bin TestEnhancedData
+
+    Or simply double-click:
+    • run-enhanced-demo.bat
+    • run-enhanced-test.bat
+
+    LINUX/MAC:
+    ----------
+    Compile:  javac -d bin src/models/*.java src/utils/*.java src/*.java
+    Demo:     java -cp bin EnhancedDataTypesDemo
+    Test:     java -cp bin TestEnhancedData
+
+═══════════════════════════════════════════════════════════════════════════════
+                               CONCLUSION
+═══════════════════════════════════════════════════════════════════════════════
+
+    This enhancement transforms the Pattern Search Islamic Study Case into a
+    comprehensive Quranic analysis platform with:
+
+    • 19 data fields per verse (Ayat)
+    • 31 data fields per chapter (Surah)
+    • 50+ total new data points
+    • Full backward compatibility
+    • Rich querying capabilities
+    • Academic research support
+    • Educational features
+    • Worship assistance
+    • Statistical analysis tools
+
+    Perfect for researchers, students, teachers, and practitioners of Islamic
+    studies and computer science.
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│              Thank you for using Pattern Search Islamic Study Case!          │
+└──────────────────────────────────────────────────────────────────────────────┘

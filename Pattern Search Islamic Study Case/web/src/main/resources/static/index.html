@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pencarian Al-Quran - Pattern Search Islamic Study Case</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-quran"></i>
+                <h1>Pencarian Al-Quran</h1>
+            </div>
+            <nav class="nav">
+                <a href="#pencarian" class="nav-link active">Pencarian</a>
+                <a href="#fitur-interaktif" class="nav-link">Fitur Interaktif</a>
+                <a href="#statistik" class="nav-link">Statistik</a>
+                <a href="#tema" class="nav-link">Tema</a>
+                <a href="#struktur-data" class="nav-link">Struktur Data</a>
+                <a href="#tentang" class="nav-link">Tentang</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Search Section -->
+            <section id="pencarian" class="section active">
+                <div class="search-container">
+                    <h2><i class="fas fa-search"></i> Pencarian Teks Al-Quran</h2>
+                    
+                    <!-- Search Form -->
+                    <div class="search-form">
+                        <div class="form-group">
+                            <input type="text" id="searchQuery" class="search-input" 
+                                   placeholder="Masukkan kata atau frasa yang ingin dicari...">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="algorithm">Algoritma:</label>
+                                <select id="algorithm" class="form-select">
+                                    <option value="kmp">KMP (Knuth-Morris-Pratt)</option>
+                                    <option value="boyer-moore">Boyer-Moore</option>
+                                    <option value="rabin-karp">Rabin-Karp</option>
+                                    <option value="aho-corasick">Aho-Corasick</option>
+                                    <option value="suffix-array">Suffix Array</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="searchIn">Cari dalam:</label>
+                                <select id="searchIn" class="form-select">
+                                    <option value="transliteration">Transliterasi</option>
+                                    <option value="translation">Terjemahan</option>
+                                    <option value="arabic">Teks Arab</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <button id="searchBtn" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Cari
+                        </button>
+                    </div>
+
+                    <!-- Advanced Search Options -->
+                    <div class="advanced-search">
+                        <h3><i class="fas fa-filter"></i> Pencarian Lanjutan</h3>
+                        <div class="filter-buttons">
+                            <button class="btn btn-secondary" onclick="searchByJuz()">
+                                <i class="fas fa-bookmark"></i> Cari berdasarkan Juz
+                            </button>
+                            <button class="btn btn-secondary" onclick="searchByTheme()">
+                                <i class="fas fa-tags"></i> Cari berdasarkan Tema
+                            </button>
+                            <button class="btn btn-secondary" onclick="searchByKeyword()">
+                                <i class="fas fa-key"></i> Cari berdasarkan Kata Kunci
+                            </button>
+                            <button class="btn btn-secondary" onclick="getSajdahVerses()">
+                                <i class="fas fa-praying-hands"></i> Ayat Sajdah
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search Results -->
+                    <div id="searchResults" class="search-results" style="display: none;">
+                        <div class="results-header">
+                            <h3>Hasil Pencarian</h3>
+                            <span id="resultCount" class="result-count"></span>
+                        </div>
+                        <div id="resultsList" class="results-list"></div>
+                    </div>
+
+                    <!-- Loading Indicator -->
+                    <div id="loading" class="loading" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> Memproses...
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Structures Section -->
+            <section id="datastructures" class="section">
+                <div class="ds-container">
+                    <h2><i class="fas fa-project-diagram"></i> Data Structures Demo</h2>
+                    <p class="section-intro">
+                        Aplikasi ini menggunakan 12 data structures berbeda untuk optimasi dan pembelajaran.
+                        Klik pada setiap card untuk melihat demo operasinya.
+                    </p>
+                    
+                    <div id="dataStructuresContent" class="ds-grid">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+
+                    <!-- Demo Detail Modal -->
+                    <div id="dsModal" class="modal" style="display: none;">
+                        <div class="modal-content">
+                            <span class="close" onclick="closeModal()">&times;</span>
+                            <div id="modalContent"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Statistics Section -->
+            <section id="statistik" class="section">
+                <div class="stats-container">
+                    <h2><i class="fas fa-chart-bar"></i> Statistik Al-Quran</h2>
+                    <div id="statisticsContent" class="stats-grid">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Theme Analysis Section -->
+            <section id="tema" class="section">
+                <div class="theme-container">
+                    <h2><i class="fas fa-tags"></i> Analisis Tematik</h2>
+                    <div id="themeContent" class="theme-grid">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Features Section -->
+            <section id="fitur-interaktif" class="section">
+                <div class="interactive-container">
+                    <h2><i class="fas fa-magic"></i> Fitur Interaktif Data Structures</h2>
+                    <p class="intro-text">
+                        Gunakan data structures secara langsung untuk fitur-fitur canggih!
+                        Semua fitur ini menggunakan implementasi data structures yang sebenarnya.
+                    </p>
+
+                    <!-- Feature Cards Grid -->
+                    <div class="features-grid">
+                        <!-- Autocomplete Feature -->
+                        <div class="feature-card">
+                            <h3><i class="fas fa-search"></i> Autocomplete (Trie)</h3>
+                            <p>Ketik untuk mendapat saran kata</p>
+                            <input type="text" id="autocompleteInput" placeholder="Ketik kata..." class="feature-input">
+                            <div id="autocompleteSuggestions" class="suggestions-box"></div>
+                            <div id="autocompleteTime" class="execution-time"></div>
+                        </div>
+
+                        <!-- Fast Lookup Feature -->
+                        <div class="feature-card">
+                            <h3><i class="fas fa-bolt"></i> Fast Lookup (HashMap)</h3>
+                            <p>Cari ayat berdasarkan referensi (contoh: 1:1)</p>
+                            <input type="text" id="lookupInput" placeholder="1:1" class="feature-input">
+                            <button onclick="performFastLookup()" class="btn btn-primary btn-sm">Cari</button>
+                            <div id="lookupResult" class="result-box"></div>
+                            <div id="lookupTime" class="execution-time"></div>
+                        </div>
+
+                        <!-- Related Surahs Feature -->
+                        <div class="feature-card">
+                            <h3><i class="fas fa-project-diagram"></i> Related Surahs (Graph)</h3>
+                            <p>Temukan surah yang berkaitan</p>
+                            <input type="number" id="relatedInput" placeholder="Nomor Surah (1-114)" min="1" max="114" class="feature-input">
+                            <button onclick="findRelatedSurahs()" class="btn btn-primary btn-sm">Cari</button>
+                            <div id="relatedResult" class="result-box"></div>
+                            <div id="relatedTime" class="execution-time"></div>
+                        </div>
+
+                        <!-- Reading History Feature -->
+                        <div class="feature-card">
+                            <h3><i class="fas fa-history"></i> Reading History (Stack)</h3>
+                            <p>Tambah dan lihat riwayat bacaan</p>
+                            <input type="text" id="historyInput" placeholder="1:1" class="feature-input">
+                            <button onclick="addToHistory()" class="btn btn-primary btn-sm">Tambah</button>
+                            <button onclick="undoHistory()" class="btn btn-secondary btn-sm">Undo</button>
+                            <button onclick="viewHistory()" class="btn btn-secondary btn-sm">Lihat</button>
+                            <div id="historyResult" class="result-box"></div>
+                        </div>
+
+                        <!-- Reading Plan Feature -->
+                        <div class="feature-card">
+                            <h3><i class="fas fa-list"></i> Reading Plan (Queue)</h3>
+                            <p>Kelola rencana bacaan (FIFO)</p>
+                            <input type="text" id="planInput" placeholder="1:1" class="feature-input">
+                            <button onclick="addToPlan()" class="btn btn-primary btn-sm">Tambah</button>
+                            <button onclick="readNext()" class="btn btn-success btn-sm">Baca Selanjutnya</button>
+                            <button onclick="viewPlan()" class="btn btn-secondary btn-sm">Lihat Rencana</button>
+                            <div id="planResult" class="result-box"></div>
+                        </div>
+
+                        <!-- Sorted Ayats Feature -->
+                        <div class="feature-card">
+                            <h3><i class="fas fa-sort"></i> Sorted Ayats (BST)</h3>
+                            <p>Lihat ayat dalam urutan terurut</p>
+                            <input type="number" id="sortedLimit" placeholder="Limit (max 20)" value="10" min="1" max="20" class="feature-input">
+                            <button onclick="getSortedAyats()" class="btn btn-primary btn-sm">Tampilkan</button>
+                            <div id="sortedResult" class="result-box"></div>
+                            <div id="sortedTime" class="execution-time"></div>
+                        </div>
+
+                        <!-- Priority Read Feature -->
+                        <div class="feature-card">
+                            <h3><i class="fas fa-star"></i> Priority Read (Heap)</h3>
+                            <p>Baca ayat berdasarkan prioritas Juz</p>
+                            <button onclick="getPriorityRead()" class="btn btn-primary">Baca Prioritas</button>
+                            <div id="priorityResult" class="result-box"></div>
+                            <div id="priorityTime" class="execution-time"></div>
+                        </div>
+
+                        <!-- Matrix Access Feature -->
+                        <div class="feature-card">
+                            <h3><i class="fas fa-th"></i> Matrix Access</h3>
+                            <p>Akses ayat melalui matrix 2D</p>
+                            <input type="number" id="matrixSurah" placeholder="Surah" min="1" max="114" class="feature-input" style="width: 48%; display: inline-block;">
+                            <input type="number" id="matrixAyat" placeholder="Ayat" min="1" class="feature-input" style="width: 48%; display: inline-block;">
+                            <button onclick="getFromMatrix()" class="btn btn-primary btn-sm">Akses</button>
+                            <div id="matrixResult" class="result-box"></div>
+                            <div id="matrixTime" class="execution-time"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Structures Section -->
+            <section id="struktur-data" class="section">
+                <div class="datastructures-container">
+                    <h2><i class="fas fa-project-diagram"></i> Demonstrasi Struktur Data</h2>
+                    <p class="intro-text">
+                        Pelajari berbagai struktur data melalui implementasi pencarian Al-Quran.
+                        Setiap struktur data diterapkan dalam konteks nyata dengan analisis kompleksitas.
+                    </p>
+
+                    <!-- Data Structure Selection -->
+                    <div class="ds-selection">
+                        <button class="ds-btn" onclick="loadDataStructure('array')">
+                            <i class="fas fa-table"></i> Array
+                        </button>
+                        <button class="ds-btn" onclick="loadDataStructure('linkedlist')">
+                            <i class="fas fa-link"></i> Linked List
+                        </button>
+                        <button class="ds-btn" onclick="loadDataStructure('queue')">
+                            <i class="fas fa-stream"></i> Queue
+                        </button>
+                        <button class="ds-btn" onclick="loadDataStructure('stack')">
+                            <i class="fas fa-layer-group"></i> Stack
+                        </button>
+                        <button class="ds-btn" onclick="loadDataStructure('tree')">
+                            <i class="fas fa-sitemap"></i> Tree
+                        </button>
+                        <button class="ds-btn" onclick="loadDataStructure('graph')">
+                            <i class="fas fa-project-diagram"></i> Graph
+                        </button>
+                        <button class="ds-btn" onclick="loadDataStructure('matrix')">
+                            <i class="fas fa-th"></i> Matrix
+                        </button>
+                        <button class="ds-btn" onclick="loadDataStructure('hashmap')">
+                            <i class="fas fa-hashtag"></i> HashMap
+                        </button>
+                    </div>
+
+                    <!-- Data Structure Display -->
+                    <div id="dataStructureDisplay" class="ds-display" style="display: none;">
+                        <div class="ds-header">
+                            <h3 id="dsName"></h3>
+                            <span id="dsExecutionTime" class="badge"></span>
+                        </div>
+                        <div class="ds-content">
+                            <div class="ds-section">
+                                <h4><i class="fas fa-info-circle"></i> Deskripsi</h4>
+                                <p id="dsDescription"></p>
+                            </div>
+                            
+                            <div class="ds-grid">
+                                <div class="ds-section">
+                                    <h4><i class="fas fa-clock"></i> Kompleksitas Waktu</h4>
+                                    <p id="dsTimeComplexity"></p>
+                                </div>
+                                <div class="ds-section">
+                                    <h4><i class="fas fa-memory"></i> Kompleksitas Ruang</h4>
+                                    <p id="dsSpaceComplexity"></p>
+                                </div>
+                            </div>
+
+                            <div class="ds-section">
+                                <h4><i class="fas fa-cogs"></i> Operasi</h4>
+                                <div id="dsOperations" class="operations-grid"></div>
+                            </div>
+
+                            <div class="ds-section">
+                                <h4><i class="fas fa-lightbulb"></i> Use Cases</h4>
+                                <ul id="dsUseCases" class="use-cases-list"></ul>
+                            </div>
+
+                            <div class="ds-section">
+                                <h4><i class="fas fa-chart-line"></i> Analisis</h4>
+                                <pre id="dsAnalysis" class="analysis-box"></pre>
+                            </div>
+
+                            <div class="ds-section">
+                                <h4><i class="fas fa-database"></i> Data Sample</h4>
+                                <div id="dsData" class="data-display"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- About Section -->
+            <section id="tentang" class="section">
+                <div class="about-container">
+                    <h2><i class="fas fa-info-circle"></i> Tentang Aplikasi</h2>
+                    <div class="about-content">
+                        <h3>Pattern Search Islamic Study Case - Versi Web</h3>
+                        <p>
+                            Aplikasi pencarian Al-Quran berbasis web dengan fitur-fitur canggih:
+                        </p>
+                        <ul>
+                            <li><strong>5 Algoritma Pattern Matching:</strong> KMP, Boyer-Moore, Rabin-Karp, Aho-Corasick, Suffix Array</li>
+                            <li><strong>50+ Tipe Data yang Diperluas:</strong> Juz, Halaman, Hizb, Manzil, Tema, Kata Kunci, dll.</li>
+                            <li><strong>Pencarian Multi-dimensi:</strong> Berdasarkan teks, tema, kata kunci, lokasi</li>
+                            <li><strong>Analisis Statistik:</strong> Perhitungan otomatis, frekuensi tema dan kata kunci</li>
+                            <li><strong>UI dalam Bahasa Indonesia:</strong> Antarmuka yang mudah dipahami</li>
+                        </ul>
+                        
+                        <h3>Fitur Utama</h3>
+                        <div class="features-grid">
+                            <div class="feature-card">
+                                <i class="fas fa-search fa-2x"></i>
+                                <h4>Pencarian Canggih</h4>
+                                <p>5 algoritma pattern matching untuk pencarian optimal</p>
+                            </div>
+                            <div class="feature-card">
+                                <i class="fas fa-database fa-2x"></i>
+                                <h4>Data Lengkap</h4>
+                                <p>50+ field data per ayat dan surah</p>
+                            </div>
+                            <div class="feature-card">
+                                <i class="fas fa-chart-line fa-2x"></i>
+                                <h4>Analisis Statistik</h4>
+                                <p>Statistik dan analisis tematik mendalam</p>
+                            </div>
+                            <div class="feature-card">
+                                <i class="fas fa-mobile-alt fa-2x"></i>
+                                <h4>Responsive</h4>
+                                <p>Dapat diakses dari berbagai perangkat</p>
+                            </div>
+                        </div>
+
+                        <div class="version-info">
+                            <p><strong>Versi:</strong> 2.0 (Web-based dengan Enhanced Data Types)</p>
+                            <p><strong>Tanggal:</strong> 8 Desember 2025</p>
+                            <p><strong>Status:</strong> <span class="badge badge-success">Production Ready</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Pattern Search Islamic Study Case. All rights reserved.</p>
+            <p>Versi 2.0 - Enhanced Data Types | Web Application</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+</body>
+</html>

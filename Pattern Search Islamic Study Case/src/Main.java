@@ -174,9 +174,9 @@ public class Main {
         result.printSummary();
         
         System.out.println("\n\n📖 Ayat-ayat tentang Kesabaran:\n");
-        for (int i = 0; i < result.allMatchedAyahs.size(); i++) {
+        for (int i = 0; i < result.allMatchedAyats.size(); i++) {
             System.out.println("─────────────────────────────────────────────────────────────");
-            System.out.println(result.allMatchedAyahs.get(i));
+            System.out.println(result.allMatchedAyats.get(i));
             System.out.println();
         }
         

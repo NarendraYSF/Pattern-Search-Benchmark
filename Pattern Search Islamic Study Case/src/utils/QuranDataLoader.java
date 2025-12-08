@@ -21,90 +21,304 @@ public class QuranDataLoader {
         
         // Al-Fatihah (Surah 1)
         Surah alFatihah = new Surah(1, "الفاتحة", "Al-Fatihah", "The Opening", "Makkiyah", 7);
-        alFatihah.addAyat(new Ayat(1, 1, 
+        alFatihah.setRevelationOrder(5);
+        alFatihah.setRevelationPlace("Makkah");
+        alFatihah.addAlternateName("Ummul Kitab");
+        alFatihah.addAlternateName("As-Sab'ul Mathani");
+        alFatihah.addAlternateName("Ummul Quran");
+        alFatihah.setPrimaryTheme("Prayer and Guidance");
+        alFatihah.addSubTheme("Tawhid");
+        alFatihah.addSubTheme("Worship");
+        alFatihah.addSubTheme("Seeking Help");
+        alFatihah.setJuzRange(1, 1);
+        alFatihah.setPageRange(1, 1);
+        alFatihah.setRukuCount(1);
+        alFatihah.setKeyMessage("The essence of worship and seeking guidance from Allah");
+        alFatihah.setHistoricalBackground("Revealed early in Makkah, recited in every unit of prayer");
+        alFatihah.addFamousAyat("1:5");
+        alFatihah.addFamousAyat("1:6");
+        
+        Ayat ayat1_1 = new Ayat(1, 1, 
             "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
             "Bismillahir Rahmanir Rahim",
-            "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang"));
-        alFatihah.addAyat(new Ayat(1, 2,
+            "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang");
+        ayat1_1.setJuzNumber(1);
+        ayat1_1.setPageNumber(1);
+        ayat1_1.setHizbNumber(1);
+        ayat1_1.setManzilNumber("1");
+        ayat1_1.addTheme("Basmalah");
+        ayat1_1.addTheme("Divine Names");
+        ayat1_1.addKeyword("Rahman");
+        ayat1_1.addKeyword("Rahim");
+        ayat1_1.addKeyword("Allah");
+        alFatihah.addAyat(ayat1_1);
+        
+        Ayat ayat1_2 = new Ayat(1, 2,
             "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
             "Alhamdu lillahi rabbil 'alamin",
-            "Segala puji bagi Allah, Tuhan seluruh alam"));
-        alFatihah.addAyat(new Ayat(1, 3,
+            "Segala puji bagi Allah, Tuhan seluruh alam");
+        ayat1_2.setJuzNumber(1);
+        ayat1_2.setPageNumber(1);
+        ayat1_2.addTheme("Praise");
+        ayat1_2.addTheme("Lordship");
+        ayat1_2.addKeyword("Hamd");
+        ayat1_2.addKeyword("Rabb");
+        ayat1_2.addKeyword("Alamin");
+        alFatihah.addAyat(ayat1_2);
+        
+        Ayat ayat1_3 = new Ayat(1, 3,
             "الرَّحْمَٰنِ الرَّحِيمِ",
             "Ar-Rahmanir Rahim",
-            "Yang Maha Pengasih, Maha Penyayang"));
-        alFatihah.addAyat(new Ayat(1, 4,
+            "Yang Maha Pengasih, Maha Penyayang");
+        ayat1_3.setJuzNumber(1);
+        ayat1_3.setPageNumber(1);
+        ayat1_3.addTheme("Mercy");
+        ayat1_3.addKeyword("Rahman");
+        ayat1_3.addKeyword("Rahim");
+        alFatihah.addAyat(ayat1_3);
+        
+        Ayat ayat1_4 = new Ayat(1, 4,
             "مَالِكِ يَوْمِ الدِّينِ",
             "Maliki yaumid din",
-            "Pemilik hari pembalasan"));
-        alFatihah.addAyat(new Ayat(1, 5,
+            "Pemilik hari pembalasan");
+        ayat1_4.setJuzNumber(1);
+        ayat1_4.setPageNumber(1);
+        ayat1_4.addTheme("Day of Judgment");
+        ayat1_4.addKeyword("Malik");
+        ayat1_4.addKeyword("Yaumuddin");
+        alFatihah.addAyat(ayat1_4);
+        
+        Ayat ayat1_5 = new Ayat(1, 5,
             "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
             "Iyyaka na'budu wa iyyaka nasta'in",
-            "Hanya kepada-Mu kami menyembah dan hanya kepada-Mu kami mohon pertolongan"));
-        alFatihah.addAyat(new Ayat(1, 6,
+            "Hanya kepada-Mu kami menyembah dan hanya kepada-Mu kami mohon pertolongan");
+        ayat1_5.setJuzNumber(1);
+        ayat1_5.setPageNumber(1);
+        ayat1_5.addTheme("Worship");
+        ayat1_5.addTheme("Seeking Help");
+        ayat1_5.addKeyword("Ibadah");
+        ayat1_5.addKeyword("Istianah");
+        ayat1_5.setHistoricalContext("Core principle of worship and dependence on Allah alone");
+        alFatihah.addAyat(ayat1_5);
+        
+        Ayat ayat1_6 = new Ayat(1, 6,
             "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
             "Ihdinash shiratal mustaqim",
-            "Tunjukilah kami jalan yang lurus"));
-        alFatihah.addAyat(new Ayat(1, 7,
+            "Tunjukilah kami jalan yang lurus");
+        ayat1_6.setJuzNumber(1);
+        ayat1_6.setPageNumber(1);
+        ayat1_6.addTheme("Guidance");
+        ayat1_6.addKeyword("Hidayah");
+        ayat1_6.addKeyword("Sirat");
+        ayat1_6.addKeyword("Mustaqim");
+        alFatihah.addAyat(ayat1_6);
+        
+        Ayat ayat1_7 = new Ayat(1, 7,
             "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
             "Shiratal ladhina an'amta 'alaihim ghairil maghdubi 'alaihim waladh dhallin",
-            "(yaitu) jalan orang-orang yang telah Engkau beri nikmat, bukan (jalan) mereka yang dimurkai, dan bukan (pula jalan) mereka yang sesat"));
+            "(yaitu) jalan orang-orang yang telah Engkau beri nikmat, bukan (jalan) mereka yang dimurkai, dan bukan (pula jalan) mereka yang sesat");
+        ayat1_7.setJuzNumber(1);
+        ayat1_7.setPageNumber(1);
+        ayat1_7.addTheme("Guidance");
+        ayat1_7.addTheme("Warning");
+        ayat1_7.addKeyword("Nikmat");
+        ayat1_7.addKeyword("Maghdub");
+        ayat1_7.addKeyword("Dhallin");
+        alFatihah.addAyat(ayat1_7);
+        
         surahs.add(alFatihah);
         
         // Al-Ikhlas (Surah 112)
         Surah alIkhlas = new Surah(112, "الإخلاص", "Al-Ikhlas", "The Sincerity", "Makkiyah", 4);
-        alIkhlas.addAyat(new Ayat(112, 1,
+        alIkhlas.setRevelationOrder(22);
+        alIkhlas.setRevelationPlace("Makkah");
+        alIkhlas.addAlternateName("At-Tawhid");
+        alIkhlas.setPrimaryTheme("Oneness of Allah (Tawhid)");
+        alIkhlas.addSubTheme("Divine Unity");
+        alIkhlas.addSubTheme("Monotheism");
+        alIkhlas.setJuzRange(30, 30);
+        alIkhlas.setPageRange(604, 604);
+        alIkhlas.setRukuCount(1);
+        alIkhlas.setKeyMessage("Pure monotheism and the unique nature of Allah");
+        alIkhlas.setHistoricalBackground("Revealed when polytheists asked about Allah's lineage");
+        alIkhlas.addFamousAyat("112:1");
+        alIkhlas.addRelatedSurah("Al-Kafirun");
+        alIkhlas.addRelatedSurah("Al-Falaq");
+        alIkhlas.addRelatedSurah("An-Nas");
+        
+        Ayat ayat112_1 = new Ayat(112, 1,
             "قُلْ هُوَ اللَّهُ أَحَدٌ",
             "Qul huwa Allahu ahad",
-            "Katakanlah (Muhammad), 'Dialah Allah, Yang Maha Esa'"));
-        alIkhlas.addAyat(new Ayat(112, 2,
+            "Katakanlah (Muhammad), 'Dialah Allah, Yang Maha Esa'");
+        ayat112_1.setJuzNumber(30);
+        ayat112_1.setPageNumber(604);
+        ayat112_1.setManzilNumber("7");
+        ayat112_1.addTheme("Tawhid");
+        ayat112_1.addTheme("Oneness");
+        ayat112_1.addKeyword("Allah");
+        ayat112_1.addKeyword("Ahad");
+        ayat112_1.setHistoricalContext("Response to polytheists questioning Allah's nature");
+        alIkhlas.addAyat(ayat112_1);
+        
+        Ayat ayat112_2 = new Ayat(112, 2,
             "اللَّهُ الصَّمَدُ",
             "Allahush shamad",
-            "Allah tempat meminta segala sesuatu"));
-        alIkhlas.addAyat(new Ayat(112, 3,
+            "Allah tempat meminta segala sesuatu");
+        ayat112_2.setJuzNumber(30);
+        ayat112_2.setPageNumber(604);
+        ayat112_2.addTheme("Divine Attributes");
+        ayat112_2.addKeyword("Samad");
+        ayat112_2.addKeyword("Self-Sufficient");
+        alIkhlas.addAyat(ayat112_2);
+        
+        Ayat ayat112_3 = new Ayat(112, 3,
             "لَمْ يَلِدْ وَلَمْ يُولَدْ",
             "Lam yalid wa lam yulad",
-            "(Dia) tidak beranak dan tidak pula diperanakkan"));
-        alIkhlas.addAyat(new Ayat(112, 4,
+            "(Dia) tidak beranak dan tidak pula diperanakkan");
+        ayat112_3.setJuzNumber(30);
+        ayat112_3.setPageNumber(604);
+        ayat112_3.addTheme("Divine Transcendence");
+        ayat112_3.addKeyword("Uncreated");
+        alIkhlas.addAyat(ayat112_3);
+        
+        Ayat ayat112_4 = new Ayat(112, 4,
             "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
             "Wa lam yakul lahu kufuwan ahad",
-            "Dan tidak ada sesuatu yang setara dengan-Nya"));
+            "Dan tidak ada sesuatu yang setara dengan-Nya");
+        ayat112_4.setJuzNumber(30);
+        ayat112_4.setPageNumber(604);
+        ayat112_4.addTheme("Divine Uniqueness");
+        ayat112_4.addKeyword("Kufuwan");
+        ayat112_4.addKeyword("Incomparable");
+        alIkhlas.addAyat(ayat112_4);
+        
         surahs.add(alIkhlas);
         
         // Al-Baqarah ayat pilihan (Surah 2)
         Surah alBaqarah = new Surah(2, "البقرة", "Al-Baqarah", "The Cow", "Madaniyah", 286);
-        alBaqarah.addAyat(new Ayat(2, 255,
+        alBaqarah.setRevelationOrder(87);
+        alBaqarah.setRevelationPlace("Madinah");
+        alBaqarah.setPrimaryTheme("Legislation and Guidance");
+        alBaqarah.addSubTheme("Faith");
+        alBaqarah.addSubTheme("Law");
+        alBaqarah.addSubTheme("History");
+        alBaqarah.setJuzRange(1, 3);
+        alBaqarah.setPageRange(2, 49);
+        alBaqarah.setRukuCount(40);
+        alBaqarah.setKeyMessage("Comprehensive guidance for Muslim community");
+        alBaqarah.setHistoricalBackground("Revealed over several years in Madinah");
+        alBaqarah.addFamousAyat("2:255");
+        alBaqarah.addFamousAyat("2:153");
+        alBaqarah.addFamousAyat("2:286");
+        alBaqarah.addRelatedSurah("Al-Imran");
+        
+        Ayat ayat2_255 = new Ayat(2, 255,
             "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ",
             "Allahu la ilaha illa huwal hayyul qayyum, la ta'khudhuhu sinatun wa la naum, lahu ma fis samawati wa ma fil ard",
-            "Allah, tidak ada tuhan selain Dia. Yang Mahahidup, Yang terus-menerus mengurus (makhluk-Nya), tidak mengantuk dan tidak tidur. Milik-Nya apa yang ada di langit dan apa yang ada di bumi"));
-        alBaqarah.addAyat(new Ayat(2, 153,
+            "Allah, tidak ada tuhan selain Dia. Yang Mahahidup, Yang terus-menerus mengurus (makhluk-Nya), tidak mengantuk dan tidak tidur. Milik-Nya apa yang ada di langit dan apa yang ada di bumi");
+        ayat2_255.setJuzNumber(3);
+        ayat2_255.setPageNumber(42);
+        ayat2_255.setManzilNumber("1");
+        ayat2_255.addTheme("Ayat Kursi");
+        ayat2_255.addTheme("Divine Attributes");
+        ayat2_255.addTheme("Throne Verse");
+        ayat2_255.addKeyword("Hayy");
+        ayat2_255.addKeyword("Qayyum");
+        ayat2_255.addKeyword("Kursi");
+        ayat2_255.setHistoricalContext("Greatest verse in the Quran according to hadith");
+        ayat2_255.setTafsirReference("Protection verse, recited for safety");
+        alBaqarah.addAyat(ayat2_255);
+        
+        Ayat ayat2_153 = new Ayat(2, 153,
             "يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ",
             "Ya ayyuhal ladhina amanus ta'inu bis sabri was salah, innallaha ma'ash shabirin",
-            "Wahai orang-orang yang beriman! Mohonlah pertolongan (kepada Allah) dengan sabar dan salat. Sungguh, Allah beserta orang-orang yang sabar"));
-        alBaqarah.addAyat(new Ayat(2, 286,
+            "Wahai orang-orang yang beriman! Mohonlah pertolongan (kepada Allah) dengan sabar dan salat. Sungguh, Allah beserta orang-orang yang sabar");
+        ayat2_153.setJuzNumber(2);
+        ayat2_153.setPageNumber(23);
+        ayat2_153.addTheme("Patience");
+        ayat2_153.addTheme("Prayer");
+        ayat2_153.addKeyword("Sabr");
+        ayat2_153.addKeyword("Salah");
+        ayat2_153.addKeyword("Istianah");
+        alBaqarah.addAyat(ayat2_153);
+        
+        Ayat ayat2_286 = new Ayat(2, 286,
             "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
             "La yukallifullahu nafsan illa wus'aha",
-            "Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya"));
+            "Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya");
+        ayat2_286.setJuzNumber(3);
+        ayat2_286.setPageNumber(49);
+        ayat2_286.addTheme("Divine Mercy");
+        ayat2_286.addTheme("Accountability");
+        ayat2_286.addKeyword("Taklif");
+        ayat2_286.addKeyword("Wus");
+        ayat2_286.setHistoricalContext("Final verse of Al-Baqarah, often recited in prayers");
+        alBaqarah.addAyat(ayat2_286);
+        
         surahs.add(alBaqarah);
         
         // Ar-Rahman ayat pilihan (Surah 55)
         Surah arRahman = new Surah(55, "الرحمن", "Ar-Rahman", "The Most Merciful", "Madaniyah", 78);
-        arRahman.addAyat(new Ayat(55, 1,
+        arRahman.setRevelationOrder(97);
+        arRahman.setRevelationPlace("Madinah");
+        arRahman.setPrimaryTheme("Divine Blessings");
+        arRahman.addSubTheme("Gratitude");
+        arRahman.addSubTheme("Creation");
+        arRahman.addSubTheme("Paradise");
+        arRahman.setJuzRange(27, 27);
+        arRahman.setPageRange(531, 534);
+        arRahman.setRukuCount(3);
+        arRahman.setKeyMessage("Enumerate and reflect on Allah's countless blessings");
+        arRahman.setHistoricalBackground("Known for its repeated refrain about Allah's favors");
+        arRahman.addFamousAyat("55:13");
+        
+        Ayat ayat55_1 = new Ayat(55, 1,
             "الرَّحْمَٰنُ",
             "Ar-Rahman",
-            "(Allah) Yang Maha Pengasih"));
-        arRahman.addAyat(new Ayat(55, 2,
+            "(Allah) Yang Maha Pengasih");
+        ayat55_1.setJuzNumber(27);
+        ayat55_1.setPageNumber(531);
+        ayat55_1.setManzilNumber("6");
+        ayat55_1.addTheme("Divine Names");
+        ayat55_1.addKeyword("Rahman");
+        arRahman.addAyat(ayat55_1);
+        
+        Ayat ayat55_2 = new Ayat(55, 2,
             "عَلَّمَ الْقُرْآنَ",
             "'Allamal Qur'an",
-            "Yang telah mengajarkan Al-Qur'an"));
-        arRahman.addAyat(new Ayat(55, 3,
+            "Yang telah mengajarkan Al-Qur'an");
+        ayat55_2.setJuzNumber(27);
+        ayat55_2.setPageNumber(531);
+        ayat55_2.addTheme("Knowledge");
+        ayat55_2.addTheme("Revelation");
+        ayat55_2.addKeyword("Quran");
+        ayat55_2.addKeyword("Teaching");
+        arRahman.addAyat(ayat55_2);
+        
+        Ayat ayat55_3 = new Ayat(55, 3,
             "خَلَقَ الْإِنسَانَ",
             "Khalaqal insan",
-            "Dia menciptakan manusia"));
-        arRahman.addAyat(new Ayat(55, 13,
+            "Dia menciptakan manusia");
+        ayat55_3.setJuzNumber(27);
+        ayat55_3.setPageNumber(531);
+        ayat55_3.addTheme("Creation");
+        ayat55_3.addKeyword("Khalq");
+        ayat55_3.addKeyword("Insan");
+        arRahman.addAyat(ayat55_3);
+        
+        Ayat ayat55_13 = new Ayat(55, 13,
             "فَبِأَيِّ آلَاءِ رَبِّكُمَا تُكَذِّبَانِ",
             "Fabi ayyi ala'i rabbikuma tukadhdhibani",
-            "Maka nikmat Tuhanmu yang manakah yang kamu dustakan?"));
+            "Maka nikmat Tuhanmu yang manakah yang kamu dustakan?");
+        ayat55_13.setJuzNumber(27);
+        ayat55_13.setPageNumber(531);
+        ayat55_13.addTheme("Gratitude");
+        ayat55_13.addTheme("Reflection");
+        ayat55_13.addKeyword("Ala");
+        ayat55_13.addKeyword("Nikmat");
+        ayat55_13.setHistoricalContext("This refrain is repeated 31 times in the surah");
+        arRahman.addAyat(ayat55_13);
+        
         surahs.add(arRahman);
         
         // Al-Kahf ayat pilihan (Surah 18)
