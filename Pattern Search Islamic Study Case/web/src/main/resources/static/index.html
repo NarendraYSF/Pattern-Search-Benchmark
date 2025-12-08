@@ -6,6 +6,12 @@
     <title>Pencarian Al-Quran - Pattern Search Islamic Study Case</title>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Prism.js for syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
 </head>
 <body>
     <!-- Header -->
@@ -17,6 +23,7 @@
             </div>
             <nav class="nav">
                 <a href="#pencarian" class="nav-link active">Pencarian</a>
+                <a href="#visualizer" class="nav-link">Algorithm Visualizer</a>
                 <a href="#fitur-interaktif" class="nav-link">Fitur Interaktif</a>
                 <a href="#statistik" class="nav-link">Statistik</a>
                 <a href="#tema" class="nav-link">Tema</a>
@@ -146,6 +153,172 @@
                 </div>
             </section>
 
+            <!-- Algorithm Visualizer Section -->
+            <section id="visualizer" class="section">
+                <div class="visualizer-container">
+                    <h2><i class="fas fa-play-circle"></i> Algorithm Visualizer</h2>
+                    <p class="intro-text">
+                        Lihat algoritma pattern matching bekerja step-by-step! Visualisasi interaktif untuk pembelajaran.
+                    </p>
+
+                    <!-- Input Section -->
+                    <div class="visualizer-input">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Text (Teks untuk dicari):</label>
+                                <input type="text" id="vizText" class="viz-input" value="Bismillahirrahmanirrahim" placeholder="Enter text...">
+                            </div>
+                            <div class="input-group">
+                                <label>Pattern (Pola yang dicari):</label>
+                                <input type="text" id="vizPattern" class="viz-input" value="rah" placeholder="Enter pattern...">
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Algorithm:</label>
+                                <select id="vizAlgorithm" class="viz-select">
+                                    <option value="naive">Naive (Brute Force)</option>
+                                    <option value="kmp">KMP (Knuth-Morris-Pratt)</option>
+                                    <option value="boyer-moore">Boyer-Moore</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Speed:</label>
+                                <select id="vizSpeed" class="viz-select">
+                                    <option value="2000">Slow (2s)</option>
+                                    <option value="1000" selected>Normal (1s)</option>
+                                    <option value="500">Fast (0.5s)</option>
+                                    <option value="100">Very Fast (0.1s)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="button-group">
+                            <button onclick="runVisualizer()" class="btn btn-primary"><i class="fas fa-play"></i> Run Visualizer</button>
+                            <button onclick="loadExample()" class="btn btn-secondary"><i class="fas fa-lightbulb"></i> Load Example</button>
+                            <button onclick="runComparison()" class="btn btn-success"><i class="fas fa-balance-scale"></i> Compare All</button>
+                            <button onclick="showCodeViewer()" class="btn btn-info"><i class="fas fa-code"></i> View Code</button>
+                        </div>
+                    </div>
+
+                    <!-- Code Viewer Modal -->
+                    <div id="codeViewerModal" class="code-modal" style="display: none;">
+                        <div class="code-modal-content">
+                            <div class="code-modal-header">
+                                <h3><i class="fas fa-code"></i> <span id="codeTitle">Algorithm Code</span></h3>
+                                <button onclick="closeCodeViewer()" class="btn-close">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Language Tabs -->
+                            <div class="code-tabs">
+                                <button class="code-tab active" onclick="switchCodeLanguage('pseudocode')">
+                                    <i class="fas fa-file-alt"></i> Pseudocode
+                                </button>
+                                <button class="code-tab" onclick="switchCodeLanguage('java')">
+                                    <i class="fab fa-java"></i> Java
+                                </button>
+                                <button class="code-tab" onclick="switchCodeLanguage('python')">
+                                    <i class="fab fa-python"></i> Python
+                                </button>
+                                <button class="code-tab" onclick="switchCodeLanguage('cpp')">
+                                    <i class="fas fa-copyright"></i> C++
+                                </button>
+                            </div>
+                            
+                            <!-- Code Display with Syntax Highlighting -->
+                            <div class="code-display-container">
+                                <div class="code-info">
+                                    <span id="codeComplexity"></span>
+                                    <button onclick="copyCode()" class="btn btn-sm btn-secondary">
+                                        <i class="fas fa-copy"></i> Copy
+                                    </button>
+                                </div>
+                                <pre id="codeDisplay"><code id="codeContent" class="language-java"></code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visualization Canvas -->
+                    <div id="vizCanvas" class="viz-canvas" style="display: none;">
+                        <div class="viz-header">
+                            <h3 id="vizAlgoName"></h3>
+                            <div class="viz-stats">
+                                <span id="vizStepInfo"></span>
+                                <span id="vizTimeInfo"></span>
+                            </div>
+                        </div>
+
+                        <!-- Text Display -->
+                        <div class="viz-display">
+                            <div class="viz-label">Text:</div>
+                            <div id="vizTextDisplay" class="viz-text"></div>
+                        </div>
+
+                        <!-- Pattern Display -->
+                        <div class="viz-display">
+                            <div class="viz-label">Pattern:</div>
+                            <div id="vizPatternDisplay" class="viz-pattern"></div>
+                        </div>
+
+                        <!-- Explanation Box -->
+                        <div class="viz-explanation">
+                            <div class="explanation-header">
+                                <i class="fas fa-info-circle"></i> Step Explanation
+                            </div>
+                            <div id="vizExplanation" class="explanation-content">
+                                Ready to visualize...
+                            </div>
+                        </div>
+
+                        <!-- Playback Controls -->
+                        <div class="viz-controls">
+                            <button onclick="vizFirstStep()" class="control-btn" title="First"><i class="fas fa-step-backward"></i></button>
+                            <button onclick="vizPrevStep()" class="control-btn" title="Previous"><i class="fas fa-backward"></i></button>
+                            <button onclick="vizTogglePlay()" id="playPauseBtn" class="control-btn control-btn-large" title="Play/Pause">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button onclick="vizNextStep()" class="control-btn" title="Next"><i class="fas fa-forward"></i></button>
+                            <button onclick="vizLastStep()" class="control-btn" title="Last"><i class="fas fa-step-forward"></i></button>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="viz-progress-container">
+                            <div class="viz-progress-bar" id="vizProgress"></div>
+                        </div>
+
+                        <!-- Statistics Panel -->
+                        <div class="viz-stats-panel">
+                            <div class="stat-box">
+                                <div class="stat-value" id="vizComparisons">0</div>
+                                <div class="stat-label">Comparisons</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value" id="vizShifts">0</div>
+                                <div class="stat-label">Shifts</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value" id="vizMatches">0</div>
+                                <div class="stat-label">Matches Found</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value" id="vizCurrentStep">0</div>
+                                <div class="stat-label">Current Step</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Mode -->
+                    <div id="vizComparison" class="viz-comparison" style="display: none;">
+                        <h3><i class="fas fa-balance-scale"></i> Algorithm Comparison</h3>
+                        <div id="comparisonResults" class="comparison-grid"></div>
+                        <div id="comparisonChart" class="comparison-chart"></div>
+                    </div>
+                </div>
+            </section>
+
             <!-- Interactive Features Section -->
             <section id="fitur-interaktif" class="section">
                 <div class="interactive-container">
@@ -237,6 +410,72 @@
                             <div id="matrixResult" class="result-box"></div>
                             <div id="matrixTime" class="execution-time"></div>
                         </div>
+
+                        <!-- Favorites Feature (NEW) -->
+                        <div class="feature-card feature-highlight">
+                            <h3><i class="fas fa-heart"></i> Favorites (HashSet)</h3>
+                            <p>Simpan ayat favorit (O(1) add/check)</p>
+                            <input type="text" id="favoritesInput" placeholder="1:1" class="feature-input">
+                            <button onclick="addToFavorites()" class="btn btn-primary btn-sm"><i class="fas fa-heart"></i> Tambah</button>
+                            <button onclick="viewFavorites()" class="btn btn-secondary btn-sm"><i class="fas fa-list"></i> Lihat</button>
+                            <div id="favoritesResult" class="result-box"></div>
+                        </div>
+
+                        <!-- Preset Plans Feature (NEW) -->
+                        <div class="feature-card feature-highlight">
+                            <h3><i class="fas fa-calendar-alt"></i> Preset Plans</h3>
+                            <p>Rencana bacaan siap pakai</p>
+                            <div class="preset-buttons">
+                                <button onclick="loadPresetPlan('daily')" class="btn btn-secondary btn-sm"><i class="fas fa-sun"></i> Harian</button>
+                                <button onclick="loadPresetPlan('weekly')" class="btn btn-secondary btn-sm"><i class="fas fa-calendar-week"></i> Mingguan</button>
+                                <button onclick="loadPresetPlan('short-surahs')" class="btn btn-secondary btn-sm"><i class="fas fa-file-alt"></i> Surah Pendek</button>
+                                <button onclick="loadPresetPlan('famous-ayats')" class="btn btn-secondary btn-sm"><i class="fas fa-star"></i> Ayat Terkenal</button>
+                            </div>
+                            <div id="presetResult" class="result-box"></div>
+                        </div>
+
+                        <!-- Statistics Dashboard (NEW) -->
+                        <div class="feature-card feature-highlight stats-card">
+                            <h3><i class="fas fa-chart-bar"></i> Statistics Dashboard</h3>
+                            <p>Statistik penggunaan data structures</p>
+                            <button onclick="loadStats()" class="btn btn-primary"><i class="fas fa-sync"></i> Refresh Stats</button>
+                            <div id="statsResult" class="stats-display"></div>
+                        </div>
+
+                        <!-- Notes System (NEW - LinkedList) -->
+                        <div class="feature-card feature-highlight notes-card">
+                            <h3><i class="fas fa-sticky-note"></i> Notes & Annotations (LinkedList)</h3>
+                            <p>Tambah catatan pribadi pada ayat</p>
+                            
+                            <!-- Add Note Form -->
+                            <div class="notes-form">
+                                <input type="text" id="notesAyatRef" placeholder="Ref (e.g., 1:1)" class="feature-input" style="width: 30%;">
+                                <textarea id="notesContent" placeholder="Tulis catatan Anda..." rows="3" class="feature-textarea"></textarea>
+                                <button onclick="addNote()" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah Catatan</button>
+                                <button onclick="viewAllNotes()" class="btn btn-secondary"><i class="fas fa-list"></i> Lihat Semua</button>
+                            </div>
+                            
+                            <div id="notesResult" class="result-box notes-list"></div>
+                        </div>
+
+                        <!-- Tags Cloud (NEW - HashSet) -->
+                        <div class="feature-card feature-highlight tags-card">
+                            <h3><i class="fas fa-tags"></i> Tags Manager (HashSet)</h3>
+                            <p>Organisir dengan tags (O(1) operations)</p>
+                            
+                            <!-- Tag Cloud -->
+                            <div id="tagsCloud" class="tags-cloud"></div>
+                            
+                            <!-- Add Tag Form -->
+                            <div class="tags-form">
+                                <input type="text" id="newTagName" placeholder="Tag name..." class="feature-input" style="width: 60%;">
+                                <input type="color" id="newTagColor" value="#FFD700" style="width: 20%;">
+                                <button onclick="createNewTag()" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Create</button>
+                            </div>
+                            
+                            <button onclick="loadTagsCloud()" class="btn btn-secondary"><i class="fas fa-sync"></i> Refresh Tags</button>
+                            <button onclick="exportNotesData()" class="btn btn-success"><i class="fas fa-download"></i> Export All</button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -320,6 +559,14 @@
                                 <h4><i class="fas fa-database"></i> Data Sample</h4>
                                 <div id="dsData" class="data-display"></div>
                             </div>
+
+                            <!-- View Code Button -->
+                            <button id="dsViewCodeBtn" onclick="showDataStructureCode()" class="view-code-btn" style="display: none;">
+                                <i class="fas fa-code"></i> View Implementation Code
+                                <small style="display: block; margin-top: 0.3rem;">
+                                    Pseudocode • Java • Python • C++
+                                </small>
+                            </button>
                         </div>
                     </div>
                 </div>

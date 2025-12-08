@@ -2,6 +2,20 @@
 const API_BASE_URL = 'http://localhost:8080/api/quran';
 const DS_API_URL = 'http://localhost:8080/api/datastructures';
 const FEATURES_API_URL = 'http://localhost:8080/api/features';
+const NOTES_API_URL = 'http://localhost:8080/api/notes';
+const VISUALIZER_API_URL = 'http://localhost:8080/api/visualizer';
+const CODE_API_URL = 'http://localhost:8080/api/code';
+
+// Visualizer state
+let vizData = null;
+let vizCurrentStep = 0;
+let vizIsPlaying = false;
+let vizPlayInterval = null;
+
+// Code viewer state
+let currentCodeSnippet = null;
+let currentLanguage = 'pseudocode';
+let currentDataStructureType = null;
 
 // Initialize application
 document.addEventListener('DOMContentLoaded', function() {
@@ -367,6 +381,9 @@ async function loadDataStructure(type) {
 function displayDataStructure(type, data) {
     const display = document.getElementById('dataStructureDisplay');
     display.style.display = 'block';
+    
+    // Store current type for code viewer
+    currentDataStructureType = type;
 
     // Header
     document.getElementById('dsName').textContent = data.name || type.toUpperCase();
@@ -431,9 +448,54 @@ function displayDataStructure(type, data) {
     // Data
     const dataDiv = document.getElementById('dsData');
     dataDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+    
+    // Show "View Code" button
+    const viewCodeBtn = document.getElementById('dsViewCodeBtn');
+    viewCodeBtn.style.display = 'block';
 
     // Scroll to display
     display.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Show code for current data structure
+async function showDataStructureCode() {
+    console.log('showDataStructureCode called, currentDataStructureType:', currentDataStructureType);
+    
+    if (!currentDataStructureType) {
+        alert('No data structure selected. Please select a data structure first.');
+        return;
+    }
+    
+    // Map data structure types to code snippet names
+    const typeMapping = {
+        'array': null,  // No code snippet yet
+        'linkedlist': 'linkedlist',
+        'list': 'linkedlist',
+        'stack': 'stack',
+        'queue': 'queue',
+        'priorityqueue': null,  // No code snippet yet
+        'hashmap': 'hashmap',
+        'hashset': null,  // No code snippet yet
+        'tree': 'bst',  // Use BST as tree example
+        'bst': 'bst',
+        'graph': null,  // No code snippet yet
+        'matrix': null,  // No code snippet yet
+        'heap': null,  // No code snippet yet
+        'trie': 'trie'
+    };
+    
+    const normalizedType = currentDataStructureType.toLowerCase().trim();
+    const codeSnippetName = typeMapping[normalizedType];
+    
+    console.log('Mapped type:', normalizedType, '-> code snippet:', codeSnippetName);
+    
+    if (!codeSnippetName) {
+        const available = ['Stack', 'Queue', 'HashMap', 'Binary Search Tree (BST)', 'LinkedList', 'Trie'].join('\n- ');
+        alert(`Code implementation not available for "${currentDataStructureType}".\n\nAvailable implementations:\n- ${available}\n\nNote: Some data structures (Array, Graph, Matrix, Heap) don't have code snippets yet.`);
+        return;
+    }
+    
+    await loadCodeSnippet(codeSnippetName);
 }
 
 // ===== INTERACTIVE FEATURES FUNCTIONS =====
@@ -471,16 +533,40 @@ async function performAutocomplete(prefix) {
         
         if (data.suggestions && data.suggestions.length > 0) {
             suggestionsDiv.innerHTML = data.suggestions
-                .map(s => `<div class="suggestion-item">${s}</div>`)
+                .map(s => {
+                    const hasTranslation = s.indonesian && s.arabic;
+                    const tooltipContent = hasTranslation ? 
+                        `<div class="tooltip-content">
+                            <div class="tooltip-category">${s.category}</div>
+                            <div class="tooltip-arabic">${s.arabic}</div>
+                            <div class="tooltip-indonesian">${s.indonesian}</div>
+                        </div>` : '';
+                    
+                    return `
+                        <div class="suggestion-item ${hasTranslation ? 'has-tooltip' : ''}" 
+                             data-term="${s.term}"
+                             onclick="selectSuggestion('${s.term}')">
+                            <span class="suggestion-text">${s.english || s.term}</span>
+                            ${hasTranslation ? '<i class="fas fa-info-circle tooltip-icon"></i>' : ''}
+                            ${tooltipContent}
+                        </div>
+                    `;
+                })
                 .join('');
         } else {
             suggestionsDiv.innerHTML = '<div class="no-results">Tidak ada saran</div>';
         }
         
-        timeDiv.textContent = `⚡ ${data.executionTimeMs}ms (Trie - O(p+n))`;
+        timeDiv.textContent = `⚡ ${data.executionTimeMs}ms (Trie - O(p+n)) • ${data.count} terms`;
     } catch (error) {
         console.error('Autocomplete error:', error);
     }
+}
+
+// Select a suggestion (optional: fill input or trigger search)
+function selectSuggestion(term) {
+    document.getElementById('autocompleteInput').value = term;
+    document.getElementById('autocompleteSuggestions').innerHTML = '';
 }
 
 // Fast Lookup with HashMap
@@ -793,6 +879,900 @@ async function getFromMatrix() {
     }
 }
 
+// ===== NEW FEATURES =====
+
+// Favorites Management (HashSet)
+async function addToFavorites() {
+    const reference = document.getElementById('favoritesInput').value.trim();
+    if (!reference) {
+        alert('Masukkan referensi (contoh: 1:1)');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${FEATURES_API_URL}/favorites/add`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reference: reference })
+        });
+        
+        const data = await response.json();
+        const resultDiv = document.getElementById('favoritesResult');
+        
+        if (data.success) {
+            resultDiv.innerHTML = `
+                <div class="success-msg">
+                    <i class="fas fa-heart"></i> ${data.message}
+                    <div class="tech-info">⚡ ${data.complexity} - ${data.dataStructure}</div>
+                </div>
+            `;
+            document.getElementById('favoritesInput').value = '';
+        } else {
+            resultDiv.innerHTML = `<div class="error-msg">${data.message}</div>`;
+        }
+    } catch (error) {
+        console.error('Add to favorites error:', error);
+    }
+}
+
+async function viewFavorites() {
+    try {
+        const response = await fetch(`${FEATURES_API_URL}/favorites`);
+        const data = await response.json();
+        const resultDiv = document.getElementById('favoritesResult');
+        
+        if (data.favorites && data.favorites.length > 0) {
+            resultDiv.innerHTML = `
+                <div class="favorites-list">
+                    <strong><i class="fas fa-heart"></i> ${data.count} Favorites (HashSet):</strong>
+                    ${data.favorites.map(f => `
+                        <div class="favorite-item">
+                            <span class="fav-ref">${f.reference}</span>
+                            <span class="fav-text">${f.transliteration.substring(0, 40)}...</span>
+                            <button onclick="removeFromFavorites('${f.reference}')" class="btn-remove">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } else {
+            resultDiv.innerHTML = '<div class="no-results">Belum ada favorites</div>';
+        }
+    } catch (error) {
+        console.error('View favorites error:', error);
+    }
+}
+
+async function removeFromFavorites(reference) {
+    try {
+        const response = await fetch(`${FEATURES_API_URL}/favorites/remove`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reference: reference })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            viewFavorites(); // Refresh the list
+        }
+    } catch (error) {
+        console.error('Remove from favorites error:', error);
+    }
+}
+
+// Preset Reading Plans
+async function loadPresetPlan(planType) {
+    try {
+        const response = await fetch(`${FEATURES_API_URL}/reading-plan/preset`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ planType: planType })
+        });
+        
+        const data = await response.json();
+        const resultDiv = document.getElementById('presetResult');
+        
+        if (data.success) {
+            resultDiv.innerHTML = `
+                <div class="success-msg">
+                    <i class="fas fa-check-circle"></i> ${data.message}
+                    <div class="plan-info">
+                        <strong>Remaining:</strong> ${data.remaining} ayats
+                        <button onclick="viewPlan()" class="btn btn-sm btn-secondary" style="margin-left: 10px;">
+                            <i class="fas fa-eye"></i> View Plan
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('Load preset plan error:', error);
+    }
+}
+
+// Statistics Dashboard
+async function loadStats() {
+    try {
+        const response = await fetch(`${FEATURES_API_URL}/statistics`);
+        const data = await response.json();
+        const resultDiv = document.getElementById('statsResult');
+        
+        resultDiv.innerHTML = `
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <i class="fas fa-history"></i>
+                    <div class="stat-number">${data.historySize}</div>
+                    <div class="stat-label">History Items (Stack)</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-list"></i>
+                    <div class="stat-number">${data.queueSize}</div>
+                    <div class="stat-label">Queue Size</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-heart"></i>
+                    <div class="stat-number">${data.favoritesCount}</div>
+                    <div class="stat-label">Favorites (HashSet)</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-database"></i>
+                    <div class="stat-number">${data.totalAyatsInSystem}</div>
+                    <div class="stat-label">Total Ayats (HashMap)</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-book"></i>
+                    <div class="stat-number">${data.vocabularyTerms}</div>
+                    <div class="stat-label">Vocabulary Terms (Trie)</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-sitemap"></i>
+                    <div class="stat-number">${data.bstSize}</div>
+                    <div class="stat-label">BST Size</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-project-diagram"></i>
+                    <div class="stat-number">${data.graphVertices}</div>
+                    <div class="stat-label">Graph Vertices</div>
+                </div>
+                <div class="stat-item">
+                    <i class="fas fa-link"></i>
+                    <div class="stat-number">${data.graphEdges}</div>
+                    <div class="stat-label">Graph Edges</div>
+                </div>
+            </div>
+        `;
+    } catch (error) {
+        console.error('Load stats error:', error);
+    }
+}
+
+// Auto-load statistics on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Load stats when switching to interactive features tab
+    const interactiveTab = document.querySelector('a[href="#fitur-interaktif"]');
+    if (interactiveTab) {
+        interactiveTab.addEventListener('click', function() {
+            setTimeout(loadStats, 100);
+            setTimeout(loadTagsCloud, 200);
+        });
+    }
+});
+
+// ===== NOTES & TAGS SYSTEM =====
+
+// Add Note (LinkedList)
+async function addNote() {
+    const ayatRef = document.getElementById('notesAyatRef').value.trim();
+    const content = document.getElementById('notesContent').value.trim();
+    
+    if (!ayatRef || !content) {
+        alert('Masukkan referensi ayat dan isi catatan');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${NOTES_API_URL}/add`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ayatReference: ayatRef, content: content })
+        });
+        
+        const data = await response.json();
+        const resultDiv = document.getElementById('notesResult');
+        
+        if (data.success) {
+            resultDiv.innerHTML = `
+                <div class="success-msg">
+                    <i class="fas fa-check-circle"></i> ${data.message}
+                    <div class="tech-info">
+                        ⚡ ${data.executionTimeMs}ms - ${data.dataStructure} (${data.complexity})
+                    </div>
+                </div>
+            `;
+            
+            // Clear inputs
+            document.getElementById('notesAyatRef').value = '';
+            document.getElementById('notesContent').value = '';
+            
+            // Auto-refresh list
+            setTimeout(viewAllNotes, 500);
+        } else {
+            resultDiv.innerHTML = `<div class="error-msg">${data.message}</div>`;
+        }
+    } catch (error) {
+        console.error('Add note error:', error);
+        alert('Gagal menambah catatan');
+    }
+}
+
+// View All Notes
+async function viewAllNotes() {
+    try {
+        const response = await fetch(`${NOTES_API_URL}?limit=20`);
+        const data = await response.json();
+        const resultDiv = document.getElementById('notesResult');
+        
+        if (data.success && data.notes && data.notes.length > 0) {
+            resultDiv.innerHTML = `
+                <div class="notes-header">
+                    <strong><i class="fas fa-sticky-note"></i> ${data.count} Notes (LinkedList - Newest First)</strong>
+                    <button onclick="clearNotesDisplay()" class="btn-sm btn-secondary">Hide</button>
+                </div>
+                <div class="notes-display">
+                    ${data.notes.map(note => `
+                        <div class="note-item" style="border-left: 4px solid ${note.color}">
+                            <div class="note-header-item">
+                                <span class="note-ref"><i class="fas fa-bookmark"></i> ${note.ayatReference}</span>
+                                <div class="note-actions">
+                                    <button onclick="deleteNote('${note.id}')" class="btn-remove btn-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="note-content">${note.content}</div>
+                            <div class="note-tags">
+                                ${Array.from(note.tags).map(tag => `
+                                    <span class="tag-badge" onclick="filterByTag('${tag}')">${tag}</span>
+                                `).join('')}
+                                <button onclick="showAddTagDialog('${note.id}')" class="btn-add-tag">
+                                    <i class="fas fa-plus"></i> Tag
+                                </button>
+                            </div>
+                            <div class="note-meta">
+                                <small>${new Date(note.createdAt).toLocaleString('id-ID')}</small>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } else {
+            resultDiv.innerHTML = '<div class="no-results">Belum ada catatan. Tambah catatan pertama Anda!</div>';
+        }
+    } catch (error) {
+        console.error('View notes error:', error);
+    }
+}
+
+// Delete Note
+async function deleteNote(noteId) {
+    if (!confirm('Hapus catatan ini?')) return;
+    
+    try {
+        const response = await fetch(`${NOTES_API_URL}/${noteId}`, {
+            method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            viewAllNotes(); // Refresh list
+        }
+    } catch (error) {
+        console.error('Delete note error:', error);
+    }
+}
+
+// Show Add Tag Dialog
+function showAddTagDialog(noteId) {
+    const tag = prompt('Masukkan tag (contoh: Important, ToStudy):');
+    if (tag) {
+        addTagToNote(noteId, tag);
+    }
+}
+
+// Add Tag to Note
+async function addTagToNote(noteId, tag) {
+    try {
+        const response = await fetch(`${NOTES_API_URL}/${noteId}/tags`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tag: tag })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            viewAllNotes(); // Refresh to show new tag
+            loadTagsCloud(); // Refresh tags cloud
+        }
+    } catch (error) {
+        console.error('Add tag error:', error);
+    }
+}
+
+// Filter Notes by Tag
+async function filterByTag(tag) {
+    try {
+        const response = await fetch(`${NOTES_API_URL}/tags/${tag}`);
+        const data = await response.json();
+        const resultDiv = document.getElementById('notesResult');
+        
+        if (data.success && data.notes && data.notes.length > 0) {
+            resultDiv.innerHTML = `
+                <div class="notes-header">
+                    <strong><i class="fas fa-filter"></i> Notes tagged "${tag}" (${data.count})</strong>
+                    <button onclick="viewAllNotes()" class="btn-sm btn-secondary">Show All</button>
+                </div>
+                <div class="notes-display">
+                    ${data.notes.map(note => `
+                        <div class="note-item" style="border-left: 4px solid ${note.color}">
+                            <div class="note-header-item">
+                                <span class="note-ref">${note.ayatReference}</span>
+                            </div>
+                            <div class="note-content">${note.content}</div>
+                            <div class="note-tags">
+                                ${Array.from(note.tags).map(t => `
+                                    <span class="tag-badge">${t}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } else {
+            resultDiv.innerHTML = `<div class="no-results">Tidak ada catatan dengan tag "${tag}"</div>`;
+        }
+    } catch (error) {
+        console.error('Filter by tag error:', error);
+    }
+}
+
+// Load Tags Cloud (HashSet)
+async function loadTagsCloud() {
+    try {
+        const response = await fetch(`${NOTES_API_URL}/tags`);
+        const data = await response.json();
+        const cloudDiv = document.getElementById('tagsCloud');
+        
+        if (data.success && data.tags && data.tags.length > 0) {
+            cloudDiv.innerHTML = `
+                <div class="tags-cloud-display">
+                    ${data.tags.map(tag => {
+                        const size = Math.min(20 + tag.count * 2, 32); // Scale by usage
+                        return `
+                            <span class="tag-cloud-item" 
+                                  style="background: ${tag.color}; font-size: ${size}px"
+                                  onclick="filterByTag('${tag.name}')">
+                                ${tag.name}
+                                <span class="tag-count">${tag.count}</span>
+                            </span>
+                        `;
+                    }).join('')}
+                </div>
+                <div class="tech-info">💡 HashSet - O(1) operations • ${data.count} unique tags</div>
+            `;
+        } else {
+            cloudDiv.innerHTML = '<div class="no-results">Belum ada tags. Buat tag pertama!</div>';
+        }
+    } catch (error) {
+        console.error('Load tags error:', error);
+    }
+}
+
+// Create New Tag
+async function createNewTag() {
+    const tagName = document.getElementById('newTagName').value.trim();
+    const tagColor = document.getElementById('newTagColor').value;
+    
+    if (!tagName) {
+        alert('Masukkan nama tag');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${NOTES_API_URL}/tags/create`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tag: tagName, color: tagColor })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            document.getElementById('newTagName').value = '';
+            loadTagsCloud(); // Refresh cloud
+            alert(`✓ Tag "${tagName}" created!`);
+        }
+    } catch (error) {
+        console.error('Create tag error:', error);
+    }
+}
+
+// Export Notes Data
+async function exportNotesData() {
+    try {
+        const response = await fetch(`${NOTES_API_URL}/export`);
+        const data = await response.json();
+        
+        // Create download
+        const dataStr = JSON.stringify(data, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `quran-notes-export-${new Date().toISOString().split('T')[0]}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+        
+        alert(`✓ Exported ${data.notes.length} notes and ${data.tags.length} tags!`);
+    } catch (error) {
+        console.error('Export error:', error);
+        alert('Gagal export data');
+    }
+}
+
+// Clear Notes Display
+function clearNotesDisplay() {
+    document.getElementById('notesResult').innerHTML = '';
+}
+
+// ===== ALGORITHM VISUALIZER =====
+
+// Run Visualizer
+async function runVisualizer() {
+    const text = document.getElementById('vizText').value.trim();
+    const pattern = document.getElementById('vizPattern').value.trim();
+    const algorithm = document.getElementById('vizAlgorithm').value;
+    
+    if (!text || !pattern) {
+        alert('Masukkan text dan pattern');
+        return;
+    }
+    
+    try {
+        showLoading(true);
+        const response = await fetch(`${VISUALIZER_API_URL}/run`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, pattern, algorithm })
+        });
+        
+        vizData = await response.json();
+        vizCurrentStep = 0;
+        
+        // Show canvas
+        document.getElementById('vizCanvas').style.display = 'block';
+        document.getElementById('vizComparison').style.display = 'none';
+        
+        // Initialize display
+        document.getElementById('vizAlgoName').textContent = vizData.algorithm;
+        document.getElementById('vizTimeInfo').textContent = 
+            `⚡ ${vizData.executionTimeMs.toFixed(3)}ms total`;
+        
+        // Render first step
+        renderVizStep();
+    } catch (error) {
+        console.error('Visualizer error:', error);
+        alert('Gagal menjalankan visualizer');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Render current step
+function renderVizStep() {
+    if (!vizData || !vizData.steps[vizCurrentStep]) return;
+    
+    const step = vizData.steps[vizCurrentStep];
+    const text = vizData.text;
+    const pattern = vizData.pattern;
+    
+    // Render text with highlighting
+    let textHTML = '';
+    for (let i = 0; i < text.length; i++) {
+        let className = 'viz-char';
+        
+        if (step.highlights.includes(i)) {
+            if (step.type === 'MATCH' || step.type === 'FOUND') {
+                className += ' viz-char-match';
+            } else if (step.type === 'MISMATCH') {
+                className += ' viz-char-mismatch';
+            } else if (step.type === 'COMPARE') {
+                className += ' viz-char-checking';
+            }
+        }
+        
+        if (i === step.textPosition) {
+            className += ' viz-char-current';
+        }
+        
+        textHTML += `<span class="${className}">${text[i]}</span>`;
+    }
+    document.getElementById('vizTextDisplay').innerHTML = textHTML;
+    
+    // Render pattern (shifted to align with text position)
+    let patternHTML = '';
+    const patternStart = step.textPosition - step.patternPosition;
+    
+    // Add spacing
+    for (let i = 0; i < patternStart; i++) {
+        patternHTML += '<span class="viz-char viz-char-space">·</span>';
+    }
+    
+    // Add pattern characters
+    for (let i = 0; i < pattern.length; i++) {
+        let className = 'viz-char viz-char-pattern';
+        if (i === step.patternPosition) {
+            className += ' viz-char-current';
+        }
+        patternHTML += `<span class="${className}">${pattern[i]}</span>`;
+    }
+    
+    document.getElementById('vizPatternDisplay').innerHTML = patternHTML;
+    
+    // Update explanation
+    const explanationDiv = document.getElementById('vizExplanation');
+    explanationDiv.innerHTML = `
+        <div class="step-type step-type-${step.type.toLowerCase()}">${step.type}</div>
+        <p>${step.explanation}</p>
+    `;
+    
+    // Update stats
+    document.getElementById('vizCurrentStep').textContent = 
+        `${vizCurrentStep + 1} / ${vizData.steps.length}`;
+    document.getElementById('vizStepInfo').textContent = 
+        `Step ${vizCurrentStep + 1} of ${vizData.steps.length}`;
+    document.getElementById('vizComparisons').textContent = vizData.totalComparisons;
+    document.getElementById('vizShifts').textContent = vizData.totalShifts;
+    document.getElementById('vizMatches').textContent = vizData.matchPositions.length;
+    
+    // Update progress bar
+    const progress = ((vizCurrentStep + 1) / vizData.steps.length) * 100;
+    document.getElementById('vizProgress').style.width = progress + '%';
+}
+
+// Playback controls
+function vizFirstStep() {
+    vizCurrentStep = 0;
+    vizStopPlaying();
+    renderVizStep();
+}
+
+function vizPrevStep() {
+    if (vizCurrentStep > 0) {
+        vizCurrentStep--;
+        renderVizStep();
+    }
+}
+
+function vizNextStep() {
+    if (vizData && vizCurrentStep < vizData.steps.length - 1) {
+        vizCurrentStep++;
+        renderVizStep();
+    } else {
+        vizStopPlaying();
+    }
+}
+
+function vizLastStep() {
+    if (vizData) {
+        vizCurrentStep = vizData.steps.length - 1;
+        vizStopPlaying();
+        renderVizStep();
+    }
+}
+
+function vizTogglePlay() {
+    if (vizIsPlaying) {
+        vizStopPlaying();
+    } else {
+        vizStartPlaying();
+    }
+}
+
+function vizStartPlaying() {
+    if (!vizData) return;
+    
+    vizIsPlaying = true;
+    document.getElementById('playPauseBtn').innerHTML = '<i class="fas fa-pause"></i>';
+    
+    const speed = parseInt(document.getElementById('vizSpeed').value);
+    
+    vizPlayInterval = setInterval(() => {
+        if (vizCurrentStep < vizData.steps.length - 1) {
+            vizNextStep();
+        } else {
+            vizStopPlaying();
+        }
+    }, speed);
+}
+
+function vizStopPlaying() {
+    vizIsPlaying = false;
+    if (vizPlayInterval) {
+        clearInterval(vizPlayInterval);
+        vizPlayInterval = null;
+    }
+    document.getElementById('playPauseBtn').innerHTML = '<i class="fas fa-play"></i>';
+}
+
+// Load Example
+async function loadExample() {
+    try {
+        const response = await fetch(`${VISUALIZER_API_URL}/examples`);
+        const examples = await response.json();
+        
+        if (examples && examples.length > 0) {
+            const example = examples[Math.floor(Math.random() * examples.length)];
+            document.getElementById('vizText').value = example.text;
+            document.getElementById('vizPattern').value = example.pattern;
+            alert(`Loaded: ${example.name}\n${example.description}`);
+        }
+    } catch (error) {
+        console.error('Load example error:', error);
+    }
+}
+
+// Compare All Algorithms
+async function runComparison() {
+    const text = document.getElementById('vizText').value.trim();
+    const pattern = document.getElementById('vizPattern').value.trim();
+    
+    if (!text || !pattern) {
+        alert('Masukkan text dan pattern');
+        return;
+    }
+    
+    try {
+        showLoading(true);
+        const response = await fetch(`${VISUALIZER_API_URL}/compare`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                text, 
+                pattern, 
+                algorithms: ['naive', 'kmp', 'boyer-moore'] 
+            })
+        });
+        
+        const data = await response.json();
+        
+        // Hide single viz, show comparison
+        document.getElementById('vizCanvas').style.display = 'none';
+        document.getElementById('vizComparison').style.display = 'block';
+        
+        renderComparison(data);
+    } catch (error) {
+        console.error('Comparison error:', error);
+        alert('Gagal menjalankan comparison');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Render Comparison Results
+function renderComparison(data) {
+    const resultsDiv = document.getElementById('comparisonResults');
+    const stats = data.statistics;
+    
+    let html = '<h4>📊 Performance Comparison</h4>';
+    
+    // Create comparison cards
+    Object.keys(data.algorithms).forEach(algoName => {
+        const result = data.algorithms[algoName];
+        const algoStats = stats[algoName];
+        const isFastest = stats.fastest === algoName;
+        
+        html += `
+            <div class="comparison-card ${isFastest ? 'fastest' : ''}">
+                <div class="comparison-header">
+                    <h4>${result.algorithm}</h4>
+                    ${isFastest ? '<span class="badge-fastest">🏆 Fastest</span>' : ''}
+                </div>
+                <div class="comparison-stats">
+                    <div class="comparison-stat">
+                        <span class="stat-label">Time:</span>
+                        <span class="stat-value">${result.executionTimeMs.toFixed(3)}ms</span>
+                    </div>
+                    <div class="comparison-stat">
+                        <span class="stat-label">Steps:</span>
+                        <span class="stat-value">${algoStats.steps}</span>
+                    </div>
+                    <div class="comparison-stat">
+                        <span class="stat-label">Comparisons:</span>
+                        <span class="stat-value">${algoStats.comparisons}</span>
+                    </div>
+                    <div class="comparison-stat">
+                        <span class="stat-label">Shifts:</span>
+                        <span class="stat-value">${algoStats.shifts}</span>
+                    </div>
+                    <div class="comparison-stat">
+                        <span class="stat-label">Matches:</span>
+                        <span class="stat-value">${algoStats.matches}</span>
+                    </div>
+                </div>
+                <button onclick="loadComparisonToViz('${algoName}')" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-eye"></i> Visualize This
+                </button>
+            </div>
+        `;
+    });
+    
+    resultsDiv.innerHTML = html;
+    
+    // Create comparison chart
+    renderComparisonChart(stats, data.algorithms);
+}
+
+// Render Comparison Chart
+function renderComparisonChart(stats, algorithms) {
+    const chartDiv = document.getElementById('comparisonChart');
+    
+    const algoNames = Object.keys(algorithms);
+    const maxTime = Math.max(...algoNames.map(a => stats[a].timeMs));
+    const maxComparisons = Math.max(...algoNames.map(a => stats[a].comparisons));
+    
+    let chartHTML = '<h4>📈 Visual Comparison</h4>';
+    
+    // Time comparison
+    chartHTML += '<div class="chart-section"><h5>Execution Time</h5>';
+    algoNames.forEach(algo => {
+        const time = stats[algo].timeMs;
+        const percentage = (time / maxTime) * 100;
+        chartHTML += `
+            <div class="chart-bar-container">
+                <div class="chart-label">${algorithms[algo].algorithm}</div>
+                <div class="chart-bar-wrapper">
+                    <div class="chart-bar" style="width: ${percentage}%"></div>
+                    <span class="chart-value">${time.toFixed(3)}ms</span>
+                </div>
+            </div>
+        `;
+    });
+    chartHTML += '</div>';
+    
+    // Comparisons chart
+    chartHTML += '<div class="chart-section"><h5>Number of Comparisons</h5>';
+    algoNames.forEach(algo => {
+        const comparisons = stats[algo].comparisons;
+        const percentage = (comparisons / maxComparisons) * 100;
+        chartHTML += `
+            <div class="chart-bar-container">
+                <div class="chart-label">${algorithms[algo].algorithm}</div>
+                <div class="chart-bar-wrapper">
+                    <div class="chart-bar chart-bar-secondary" style="width: ${percentage}%"></div>
+                    <span class="chart-value">${comparisons}</span>
+                </div>
+            </div>
+        `;
+    });
+    chartHTML += '</div>';
+    
+    chartDiv.innerHTML = chartHTML;
+}
+
+// Load comparison result to visualizer
+function loadComparisonToViz(algoName) {
+    // This would load the specific algorithm for step-by-step viewing
+    document.getElementById('vizAlgorithm').value = algoName;
+    runVisualizer();
+}
+
+// ===== CODE VIEWER =====
+
+// Show Code Viewer for current algorithm
+async function showCodeViewer() {
+    const algorithm = document.getElementById('vizAlgorithm').value;
+    await loadCodeSnippet(algorithm);
+}
+
+// Load and display code snippet
+async function loadCodeSnippet(name) {
+    try {
+        const response = await fetch(`${CODE_API_URL}/${name}`);
+        if (!response.ok) {
+            if (response.status === 404) {
+                alert(`Code implementation not found for "${name}".\n\nPlease check if the code snippet exists in the repository.`);
+            } else {
+                alert(`Failed to load code: HTTP ${response.status}`);
+            }
+            return;
+        }
+        
+        currentCodeSnippet = await response.json();
+        currentLanguage = 'pseudocode';
+        
+        // Update modal title
+        document.getElementById('codeTitle').textContent = 
+            `${currentCodeSnippet.name} - ${currentCodeSnippet.description}`;
+        document.getElementById('codeComplexity').textContent = 
+            `⏱️ ${currentCodeSnippet.complexity}`;
+        
+        // Display code
+        displayCodeForLanguage(currentLanguage);
+        
+        // Show modal
+        document.getElementById('codeViewerModal').style.display = 'flex';
+        
+        // Activate first tab
+        document.querySelectorAll('.code-tab').forEach(tab => tab.classList.remove('active'));
+        const firstTab = document.querySelector('.code-tab');
+        if (firstTab) {
+            firstTab.classList.add('active');
+        }
+    } catch (error) {
+        console.error('Load code error:', error);
+        alert(`Gagal memuat code: ${error.message}`);
+    }
+}
+
+// Switch language tab
+function switchCodeLanguage(language) {
+    currentLanguage = language;
+    displayCodeForLanguage(language);
+    
+    // Update active tab
+    document.querySelectorAll('.code-tab').forEach(tab => tab.classList.remove('active'));
+    event.target.closest('.code-tab').classList.add('active');
+}
+
+// Display code for selected language
+function displayCodeForLanguage(language) {
+    if (!currentCodeSnippet || !currentCodeSnippet.code[language]) {
+        document.getElementById('codeContent').textContent = 'Code not available for this language';
+        return;
+    }
+    
+    const code = currentCodeSnippet.code[language];
+    const codeElement = document.getElementById('codeContent');
+    
+    // Set language class for Prism.js
+    const languageClass = language === 'pseudocode' ? 'language-plaintext' : 
+                         language === 'cpp' ? 'language-cpp' :
+                         `language-${language}`;
+    
+    codeElement.className = languageClass;
+    codeElement.textContent = code;
+    
+    // Trigger Prism.js syntax highlighting
+    if (typeof Prism !== 'undefined') {
+        Prism.highlightElement(codeElement);
+    }
+}
+
+// Close code viewer
+function closeCodeViewer() {
+    document.getElementById('codeViewerModal').style.display = 'none';
+}
+
+// Copy code to clipboard
+function copyCode() {
+    if (!currentCodeSnippet || !currentCodeSnippet.code[currentLanguage]) return;
+    
+    const code = currentCodeSnippet.code[currentLanguage];
+    navigator.clipboard.writeText(code).then(() => {
+        alert('✓ Code copied to clipboard!');
+    }).catch(err => {
+        console.error('Copy failed:', err);
+    });
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('codeViewerModal');
+    if (event.target === modal) {
+        closeCodeViewer();
+    }
+}
+
 // Make functions available globally
 window.searchByJuz = searchByJuz;
 window.searchByTheme = searchByTheme;
@@ -810,3 +1790,34 @@ window.viewPlan = viewPlan;
 window.getSortedAyats = getSortedAyats;
 window.getPriorityRead = getPriorityRead;
 window.getFromMatrix = getFromMatrix;
+window.addToFavorites = addToFavorites;
+window.viewFavorites = viewFavorites;
+window.removeFromFavorites = removeFromFavorites;
+window.loadPresetPlan = loadPresetPlan;
+window.loadStats = loadStats;
+window.selectSuggestion = selectSuggestion;
+window.addNote = addNote;
+window.viewAllNotes = viewAllNotes;
+window.deleteNote = deleteNote;
+window.showAddTagDialog = showAddTagDialog;
+window.addTagToNote = addTagToNote;
+window.filterByTag = filterByTag;
+window.loadTagsCloud = loadTagsCloud;
+window.createNewTag = createNewTag;
+window.exportNotesData = exportNotesData;
+window.clearNotesDisplay = clearNotesDisplay;
+window.runVisualizer = runVisualizer;
+window.vizFirstStep = vizFirstStep;
+window.vizPrevStep = vizPrevStep;
+window.vizNextStep = vizNextStep;
+window.vizLastStep = vizLastStep;
+window.vizTogglePlay = vizTogglePlay;
+window.loadExample = loadExample;
+window.runComparison = runComparison;
+window.loadComparisonToViz = loadComparisonToViz;
+window.showCodeViewer = showCodeViewer;
+window.loadCodeSnippet = loadCodeSnippet;
+window.switchCodeLanguage = switchCodeLanguage;
+window.closeCodeViewer = closeCodeViewer;
+window.copyCode = copyCode;
+window.showDataStructureCode = showDataStructureCode;

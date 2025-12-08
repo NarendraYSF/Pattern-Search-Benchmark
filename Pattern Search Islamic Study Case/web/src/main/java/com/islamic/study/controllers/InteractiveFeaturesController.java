@@ -25,7 +25,7 @@ public class InteractiveFeaturesController {
     private InteractiveFeaturesService featuresService;
 
     /**
-     * TRIE: Autocomplete search suggestions
+     * TRIE: Autocomplete search suggestions with translations
      * POST /api/features/autocomplete
      */
     @PostMapping("/autocomplete")
@@ -37,9 +37,32 @@ public class InteractiveFeaturesController {
         List<String> suggestions = featuresService.getAutocompleteSuggestions(prefix, limit);
         long endTime = System.nanoTime();
         
+        // Enrich suggestions with translation data
+        List<Map<String, String>> enrichedSuggestions = new ArrayList<>();
+        for (String term : suggestions) {
+            com.islamic.study.utils.IslamicTermTranslations.TermData translation = 
+                com.islamic.study.utils.IslamicTermTranslations.getTranslation(term);
+            Map<String, String> enriched = new HashMap<>();
+            enriched.put("term", term);
+            
+            if (translation != null) {
+                enriched.put("english", translation.english);
+                enriched.put("indonesian", translation.indonesian);
+                enriched.put("arabic", translation.arabic);
+                enriched.put("category", translation.category);
+            } else {
+                enriched.put("english", term);
+                enriched.put("indonesian", "");
+                enriched.put("arabic", "");
+                enriched.put("category", "Other");
+            }
+            
+            enrichedSuggestions.add(enriched);
+        }
+        
         Map<String, Object> response = new HashMap<>();
         response.put("prefix", prefix);
-        response.put("suggestions", suggestions);
+        response.put("suggestions", enrichedSuggestions);
         response.put("count", suggestions.size());
         response.put("executionTimeMs", String.format("%.3f", (endTime - startTime) / 1_000_000.0));
         response.put("dataStructure", "Trie");
@@ -310,6 +333,112 @@ public class InteractiveFeaturesController {
         response.put("complexity", "O(1)");
         
         return ResponseEntity.ok(response);
+    }
+
+    /**
+     * HASHSET: Add to favorites
+     * POST /api/features/favorites/add
+     */
+    @PostMapping("/favorites/add")
+    public ResponseEntity<Map<String, Object>> addToFavorites(@RequestBody Map<String, String> request) {
+        String reference = request.get("reference");
+        Ayat ayat = featuresService.fastLookupByReference(reference);
+        
+        if (ayat != null) {
+            boolean added = featuresService.addToFavorites(ayat);
+            return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", added ? "Added to favorites" : "Already in favorites",
+                "reference", reference,
+                "dataStructure", "HashSet",
+                "complexity", "O(1)"
+            ));
+        }
+        
+        return ResponseEntity.badRequest().body(Map.of(
+            "success", false,
+            "message", "Ayat not found"
+        ));
+    }
+
+    /**
+     * HASHSET: Remove from favorites
+     * POST /api/features/favorites/remove
+     */
+    @PostMapping("/favorites/remove")
+    public ResponseEntity<Map<String, Object>> removeFromFavorites(@RequestBody Map<String, String> request) {
+        String reference = request.get("reference");
+        boolean removed = featuresService.removeFromFavorites(reference);
+        
+        return ResponseEntity.ok(Map.of(
+            "success", removed,
+            "message", removed ? "Removed from favorites" : "Not in favorites",
+            "reference", reference,
+            "dataStructure", "HashSet",
+            "complexity", "O(1)"
+        ));
+    }
+
+    /**
+     * HASHSET: Get all favorites
+     * GET /api/features/favorites
+     */
+    @GetMapping("/favorites")
+    public ResponseEntity<Map<String, Object>> getFavorites() {
+        List<Ayat> favorites = featuresService.getAllFavorites();
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("favorites", favorites.stream()
+            .map(this::convertToAyatDTO)
+            .collect(Collectors.toList()));
+        response.put("count", favorites.size());
+        response.put("dataStructure", "HashSet");
+        
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * HASHSET: Check if favorited
+     * GET /api/features/favorites/check/{reference}
+     */
+    @GetMapping("/favorites/check/{reference}")
+    public ResponseEntity<Map<String, Object>> checkFavorite(@PathVariable String reference) {
+        boolean isFavorite = featuresService.isFavorite(reference);
+        
+        return ResponseEntity.ok(Map.of(
+            "reference", reference,
+            "isFavorite", isFavorite,
+            "dataStructure", "HashSet",
+            "complexity", "O(1)"
+        ));
+    }
+
+    /**
+     * Load preset reading plan
+     * POST /api/features/reading-plan/preset
+     */
+    @PostMapping("/reading-plan/preset")
+    public ResponseEntity<Map<String, Object>> loadPresetPlan(@RequestBody Map<String, String> request) {
+        String planType = request.get("planType");
+        
+        featuresService.loadPresetPlan(planType);
+        
+        return ResponseEntity.ok(Map.of(
+            "success", true,
+            "message", "Loaded " + planType + " plan",
+            "planType", planType,
+            "remaining", featuresService.getRemainingInQueue()
+        ));
+    }
+
+    /**
+     * Get statistics dashboard
+     * GET /api/features/statistics
+     */
+    @GetMapping("/statistics")
+    public ResponseEntity<Map<String, Object>> getStatistics() {
+        Map<String, Object> stats = featuresService.getStatistics();
+        return ResponseEntity.ok(stats);
     }
 
     // Helper converter methods
