@@ -489,3 +489,4 @@ A: LinkedList otomatis order by newest first
 
 **Selamat Mencatat & Mengorganisir Studi Al-Quran! 📝✨**
 
+

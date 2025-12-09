@@ -729,3 +729,4 @@ curl http://localhost:8080/api/features/autocomplete -X POST -d '{"prefix":"al"}
 
 **May this project benefit students, teachers, and researchers in their Quranic studies. Barakallahu Fiikum! ✨📚🕌**
 
+
